@@ -111,6 +111,129 @@ def build_variance_driver_option(
     }
 
 
+def build_donut_option(
+    df: pd.DataFrame,
+    category_col: str,
+    metric_col: str,
+    title: str,
+) -> dict[str, Any]:
+    """Build a premium donut chart showing metric distribution by category."""
+    if df.empty:
+        return {}
+    work = df.copy().sort_values(metric_col, ascending=False).head(8)
+    cats = [str(v) for v in work[category_col]]
+    vals = [round(float(v), 2) if pd.notna(v) else 0.0 for v in work[metric_col]]
+
+    colors = [
+        "#818cf8", "#c4b5fd", "#a78bfa", "#ddd6fe",
+        "#ede9fe", "#f5f3ff", "#e0e7ff", "#dbeafe",
+    ]
+
+    return {
+        "title": {
+            "text": title,
+            "left": "center",
+            "textStyle": {"fontSize": 16, "color": "#94a3b8", "fontWeight": "500"},
+        },
+        "tooltip": {"trigger": "item", "confine": True},
+        "legend": {
+            "orient": "vertical",
+            "left": "left",
+            "top": "middle",
+            "textStyle": {"color": "#64748b", "fontSize": 12},
+        },
+        "series": [
+            {
+                "name": metric_col,
+                "type": "pie",
+                "radius": ["42%", "70%"],
+                "center": ["62%", "50%"],
+                "avoidLabelOverlap": False,
+                "itemStyle": {
+                    "borderRadius": 6,
+                    "borderColor": "#0f172a",
+                    "borderWidth": 3,
+                },
+                "color": colors,
+                "label": {"show": False},
+                "labelLine": {"show": False},
+                "data": [
+                    {
+                        "value": v,
+                        "name": c,
+                        "itemStyle": {"color": colors[i % len(colors)]},
+                    }
+                    for i, (c, v) in enumerate(zip(cats, vals))
+                ],
+            }
+        ],
+    }
+
+
+def build_gauge_option(
+    value: float,
+    title: str,
+    min_val: float = 0,
+    max_val: float = 100,
+) -> dict[str, Any]:
+    """Build an elegant gauge chart for KPI attainment / health scores."""
+    if value >= 90:
+        color = "#16a34a"  # emerald
+    elif value >= 70:
+        color = "#eab308"  # amber
+    else:
+        color = "#ef4444"  # rose
+
+    return {
+        "title": {
+            "text": title,
+            "left": "center",
+            "textStyle": {"fontSize": 16, "color": "#94a3b8", "fontWeight": "500"},
+        },
+        "tooltip": {"formatter": "{a} <br/>{b} : {c}%"},
+        "series": [
+            {
+                "name": title,
+                "type": "gauge",
+                "startAngle": 180,
+                "endAngle": 0,
+                "min": min_val,
+                "max": max_val,
+                "detail": {
+                    "valueAnimation": True,
+                    "fontSize": 26,
+                    "fontWeight": "700",
+                    "color": color,
+                    "formatter": "{value}%",
+                },
+                "data": [{"value": round(value, 1), "name": "Attainment"}],
+                "axisLine": {
+                    "lineStyle": {
+                        "width": 16,
+                        "color": [
+                            [0.33, "#ef4444"],
+                            [0.66, "#eab308"],
+                            [1, "#16a34a"],
+                        ],
+                    }
+                },
+                "axisLabel": {
+                    "distance": 20,
+                    "color": "#64748b",
+                    "fontSize": 11,
+                },
+                "axisTick": {"distance": -10, "length": 6, "lineStyle": {"color": "#64748b"}},
+                "splitLine": {
+                    "distance": -12,
+                    "length": 8,
+                    "lineStyle": {"color": "#64748b"},
+                },
+                "pointer": {"icon": "path://M12.8,0.1l12,40.1M9.7,0.2l-7.4,20.5M5.1,0.2l-5.6,18.2M1.9,0.2l-2.3,7.7", "length": 12, "width": 3},
+            }
+        ],
+    }
+
+
 def build_forecast_option(
     history_df: pd.DataFrame,
     forecast_df: pd.DataFrame,
