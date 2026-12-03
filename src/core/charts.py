@@ -7,6 +7,35 @@ from typing import Any
 import pandas as pd
 
 
+# ---------------------------------------------------------------------------
+# Beige / Warm Modern Color Palette
+# ---------------------------------------------------------------------------
+BEIGE_COLORS = [
+    "#c5a059",  # warm gold
+    "#d4b483",  # soft beige
+    "#e8dcc4",  # cream
+    "#f3e9d2",  # light cream
+    "#b08d57",  # muted gold
+    "#a39172",  # taupe
+    "#d4a373",  # sandy brown
+    "#cfb997",  # pale sand
+    "#8d6e63",  # warm brown
+    "#c0a080",  # desert sand
+]
+
+CHART_GRADIENT = {
+    "type": "linear",
+    "x": 0,
+    "y": 0,
+    "x2": 0,
+    "y2": 1,
+    "colorStops": [
+        {"offset": 0, "color": "rgba(197, 160, 89, 0.45)"},
+        {"offset": 1, "color": "rgba(255, 250, 240, 0.05)"},
+    ],
+}
+
+
 def _base_tooltip(trigger: str = "axis") -> dict[str, Any]:
     return {"trigger": trigger, "confine": True}
 
@@ -27,19 +56,35 @@ def build_time_series_option(
     y_vals = [round(float(v), 2) if pd.notna(v) else 0.0 for v in work[metric_col]]
 
     return {
-        "title": {"text": title, "left": "left", "textStyle": {"fontSize": 14}},
+        "title": {
+            "text": title,
+            "left": "left",
+            "textStyle": {"fontSize": 15, "color": "#5d4037", "fontWeight": "600"},
+        },
         "tooltip": _base_tooltip("axis"),
-        "grid": {"left": "5%", "right": "4%", "bottom": "12%", "containLabel": True},
-        "xAxis": {"type": "category", "data": x_vals, "boundaryGap": False},
-        "yAxis": {"type": "value"},
+        "grid": {"left": "6%", "right": "4%", "bottom": "12%", "top": "14%", "containLabel": True},
+        "xAxis": {
+            "type": "category",
+            "data": x_vals,
+            "boundaryGap": False,
+            "axisLine": {"lineStyle": {"color": "#c5a059"}},
+            "axisLabel": {"color": "#6d4c41", "fontSize": 10},
+        },
+        "yAxis": {
+            "type": "value",
+            "axisLine": {"lineStyle": {"color": "#c5a059"}},
+            "axisLabel": {"color": "#6d4c41", "fontSize": 10},
+            "splitLine": {"lineStyle": {"color": "#e8e2d8", "type": "dashed"}},
+        },
         "series": [
             {
                 "name": metric_col.replace("_", " ").title(),
                 "type": "line",
                 "smooth": True,
                 "data": y_vals,
-                "areaStyle": {"opacity": 0.18},
-                "lineStyle": {"width": 3},
+                "showSymbol": False,
+                "lineStyle": {"width": 3, "color": "#c5a059"},
+                "areaStyle": CHART_GRADIENT,
             }
         ],
     }
@@ -63,9 +108,13 @@ def build_bar_option(
     val_axis = {"type": "value"}
 
     return {
-        "title": {"text": title, "left": "left", "textStyle": {"fontSize": 14}},
+        "title": {
+            "text": title,
+            "left": "left",
+            "textStyle": {"fontSize": 15, "color": "#5d4037", "fontWeight": "600"},
+        },
         "tooltip": _base_tooltip("axis"),
-        "grid": {"left": "4%", "right": "4%", "bottom": "12%", "containLabel": True},
+        "grid": {"left": "4%", "right": "4%", "bottom": "12%", "top": "14%", "containLabel": True},
         "xAxis": val_axis if horizontal else cat_axis,
         "yAxis": cat_axis if horizontal else val_axis,
         "series": [
@@ -73,7 +122,10 @@ def build_bar_option(
                 "name": metric_col.replace("_", " ").title(),
                 "type": "bar",
                 "data": vals,
-                "itemStyle": {"borderRadius": [4, 4, 0, 0] if not horizontal else [0, 4, 4, 0]},
+                "itemStyle": {
+                    "color": "#c5a059",
+                    "borderRadius": [4, 4, 0, 0] if not horizontal else [0, 4, 4, 0],
+                },
             }
         ],
     }
@@ -92,143 +144,24 @@ def build_variance_driver_option(
     series_data = []
     for _, row in work.iterrows():
         val = round(float(row["net_change"]), 2)
-        color = "#16a34a" if val >= 0 else "#dc2626"
+        color = "#7cb342" if val >= 0 else "#d9534f"
         series_data.append({"value": val, "itemStyle": {"color": color}})
 
     return {
-        "title": {"text": title, "left": "left", "textStyle": {"fontSize": 14}},
+        "title": {
+            "text": title,
+            "left": "left",
+            "textStyle": {"fontSize": 15, "color": "#5d4037", "fontWeight": "600"},
+        },
         "tooltip": _base_tooltip("axis"),
-        "grid": {"left": "4%", "right": "6%", "bottom": "8%", "containLabel": True},
-        "xAxis": {"type": "value", "name": "Net Change"},
-        "yAxis": {"type": "category", "data": labels},
+        "grid": {"left": "4%", "right": "6%", "bottom": "8%", "top": "14%", "containLabel": True},
+        "xAxis": {"type": "value", "name": "Net Change", "axisLabel": {"color": "#6d4c41"}},
+        "yAxis": {"type": "category", "data": labels, "axisLabel": {"color": "#6d4c41"}},
         "series": [
             {
                 "name": "Net Change",
                 "type": "bar",
                 "data": series_data,
-            }
-        ],
-    }
-
-
-def build_donut_option(
-    df: pd.DataFrame,
-    category_col: str,
-    metric_col: str,
-    title: str,
-) -> dict[str, Any]:
-    """Build a premium donut chart showing metric distribution by category."""
-    if df.empty:
-        return {}
-    work = df.copy().sort_values(metric_col, ascending=False).head(8)
-    cats = [str(v) for v in work[category_col]]
-    vals = [round(float(v), 2) if pd.notna(v) else 0.0 for v in work[metric_col]]
-
-    colors = [
-        "#818cf8", "#c4b5fd", "#a78bfa", "#ddd6fe",
-        "#ede9fe", "#f5f3ff", "#e0e7ff", "#dbeafe",
-    ]
-
-    return {
-        "title": {
-            "text": title,
-            "left": "center",
-            "textStyle": {"fontSize": 16, "color": "#94a3b8", "fontWeight": "500"},
-        },
-        "tooltip": {"trigger": "item", "confine": True},
-        "legend": {
-            "orient": "vertical",
-            "left": "left",
-            "top": "middle",
-            "textStyle": {"color": "#64748b", "fontSize": 12},
-        },
-        "series": [
-            {
-                "name": metric_col,
-                "type": "pie",
-                "radius": ["42%", "70%"],
-                "center": ["62%", "50%"],
-                "avoidLabelOverlap": False,
-                "itemStyle": {
-                    "borderRadius": 6,
-                    "borderColor": "#0f172a",
-                    "borderWidth": 3,
-                },
-                "color": colors,
-                "label": {"show": False},
-                "labelLine": {"show": False},
-                "data": [
-                    {
-                        "value": v,
-                        "name": c,
-                        "itemStyle": {"color": colors[i % len(colors)]},
-                    }
-                    for i, (c, v) in enumerate(zip(cats, vals))
-                ],
-            }
-        ],
-    }
-
-
-def build_gauge_option(
-    value: float,
-    title: str,
-    min_val: float = 0,
-    max_val: float = 100,
-) -> dict[str, Any]:
-    """Build an elegant gauge chart for KPI attainment / health scores."""
-    if value >= 90:
-        color = "#16a34a"  # emerald
-    elif value >= 70:
-        color = "#eab308"  # amber
-    else:
-        color = "#ef4444"  # rose
-
-    return {
-        "title": {
-            "text": title,
-            "left": "center",
-            "textStyle": {"fontSize": 16, "color": "#94a3b8", "fontWeight": "500"},
-        },
-        "tooltip": {"formatter": "{a} <br/>{b} : {c}%"},
-        "series": [
-            {
-                "name": title,
-                "type": "gauge",
-                "startAngle": 180,
-                "endAngle": 0,
-                "min": min_val,
-                "max": max_val,
-                "detail": {
-                    "valueAnimation": True,
-                    "fontSize": 26,
-                    "fontWeight": "700",
-                    "color": color,
-                    "formatter": "{value}%",
-                },
-                "data": [{"value": round(value, 1), "name": "Attainment"}],
-                "axisLine": {
-                    "lineStyle": {
-                        "width": 16,
-                        "color": [
-                            [0.33, "#ef4444"],
-                            [0.66, "#eab308"],
-                            [1, "#16a34a"],
-                        ],
-                    }
-                },
-                "axisLabel": {
-                    "distance": 20,
-                    "color": "#64748b",
-                    "fontSize": 11,
-                },
-                "axisTick": {"distance": -10, "length": 6, "lineStyle": {"color": "#64748b"}},
-                "splitLine": {
-                    "distance": -12,
-                    "length": 8,
-                    "lineStyle": {"color": "#64748b"},
-                },
-                "pointer": {"icon": "path://M12.8,0.1l12,40.1M9.7,0.2l-7.4,20.5M5.1,0.2l-5.6,18.2M1.9,0.2l-2.3,7.7", "length": 12, "width": 3},
             }
         ],
     }
@@ -251,7 +184,6 @@ def build_forecast_option(
         None
     ] * len(fc_dates)
 
-    # Connect forecast seamlessly to last actual point
     last_actual = round(float(history_df["actual"].iloc[-1]), 2) if not history_df.empty else None
     prefix_none: list[float | None] = [None] * max(len(hist_dates) - 1, 0)
     fc_vals = prefix_none + ([last_actual] if last_actual is not None else []) + [
@@ -265,27 +197,41 @@ def build_forecast_option(
     ]
 
     return {
-        "title": {"text": title, "left": "left", "textStyle": {"fontSize": 14}},
+        "title": {
+            "text": title,
+            "left": "left",
+            "textStyle": {"fontSize": 15, "color": "#5d4037", "fontWeight": "600"},
+        },
         "tooltip": _base_tooltip("axis"),
-        "legend": {"data": ["Actual", "Forecast", "Lower 95%", "Upper 95%"], "bottom": 0},
-        "grid": {"left": "5%", "right": "4%", "bottom": "14%", "containLabel": True},
-        "xAxis": {"type": "category", "data": all_dates},
-        "yAxis": {"type": "value"},
+        "legend": {
+            "data": ["Actual", "Forecast", "Lower 95%", "Upper 95%"],
+            "bottom": 0,
+            "textStyle": {"color": "#6d4c41", "fontSize": 11},
+        },
+        "grid": {"left": "5%", "right": "4%", "bottom": "14%", "top": "14%", "containLabel": True},
+        "xAxis": {"type": "category", "data": all_dates, "axisLabel": {"color": "#6d4c41", "fontSize": 10}},
+        "yAxis": {"type": "value", "axisLabel": {"color": "#6d4c41", "fontSize": 10}},
         "series": [
-            {"name": "Actual", "type": "line", "data": hist_vals, "smooth": True, "lineStyle": {"width": 3}},
+            {
+                "name": "Actual",
+                "type": "line",
+                "data": hist_vals,
+                "smooth": True,
+                "lineStyle": {"width": 3, "color": "#8d6e63"},
+            },
             {
                 "name": "Forecast",
                 "type": "line",
                 "data": fc_vals,
                 "smooth": True,
-                "lineStyle": {"width": 3, "type": "dashed"},
+                "lineStyle": {"width": 3, "type": "dashed", "color": "#c5a059"},
             },
             {
                 "name": "Upper 95%",
                 "type": "line",
                 "data": upper_vals,
                 "smooth": True,
-                "lineStyle": {"width": 1, "type": "dotted"},
+                "lineStyle": {"width": 1, "type": "dotted", "color": "#d4b483"},
                 "symbol": "none",
             },
             {
@@ -293,7 +239,7 @@ def build_forecast_option(
                 "type": "line",
                 "data": lower_vals,
                 "smooth": True,
-                "lineStyle": {"width": 1, "type": "dotted"},
+                "lineStyle": {"width": 1, "type": "dotted", "color": "#d4b483"},
                 "symbol": "none",
             },
         ],
@@ -301,15 +247,122 @@ def build_forecast_option(
 
 
 # ---------------------------------------------------------------------------
-# Premium chart builders for high-end dashboard
+# Premium chart builders (Beige / Warm Theme)
 # ---------------------------------------------------------------------------
 
-PREMIUM_COLORS = [
-    "#818cf8", "#a78bfa", "#c4b5fd", "#ddd6fe",
-    "#22d3ee", "#67e8f9", "#a5f3fc",
-    "#f472b6", "#fbcfe8", "#fce7f3",
-    "#34d399", "#86efac", "#bbf7d0",
-]
+
+def build_donut_option(
+    df: pd.DataFrame,
+    category_col: str,
+    metric_col: str,
+    title: str,
+) -> dict[str, Any]:
+    """Build a premium donut chart showing metric distribution by category."""
+    if df.empty:
+        return {}
+    work = df.copy().sort_values(metric_col, ascending=False).head(8)
+    cats = [str(v) for v in work[category_col]]
+    vals = [round(float(v), 2) if pd.notna(v) else 0.0 for v in work[metric_col]]
+
+    return {
+        "title": {
+            "text": title,
+            "left": "center",
+            "textStyle": {"fontSize": 15, "color": "#5d4037", "fontWeight": "600"},
+        },
+        "tooltip": {"trigger": "item", "confine": True},
+        "legend": {
+            "orient": "vertical",
+            "left": "left",
+            "top": "middle",
+            "textStyle": {"color": "#6d4c41", "fontSize": 11},
+        },
+        "series": [
+            {
+                "name": metric_col,
+                "type": "pie",
+                "radius": ["42%", "70%"],
+                "center": ["62%", "50%"],
+                "avoidLabelOverlap": False,
+                "itemStyle": {
+                    "borderRadius": 6,
+                    "borderColor": "#faf9f6",
+                    "borderWidth": 4,
+                },
+                "color": BEIGE_COLORS,
+                "label": {"show": False},
+                "labelLine": {"show": False},
+                "data": [
+                    {
+                        "value": v,
+                        "name": c,
+                        "itemStyle": {"color": BEIGE_COLORS[i % len(BEIGE_COLORS)]},
+                    }
+                    for i, (c, v) in enumerate(zip(cats, vals))
+                ],
+            }
+        ],
+    }
+
+
+def build_gauge_option(
+    value: float,
+    title: str,
+    min_val: float = 0,
+    max_val: float = 100,
+) -> dict[str, Any]:
+    """Build an elegant gauge chart for KPI attainment / health scores."""
+    if value >= 90:
+        color = "#7cb342"
+    elif value >= 70:
+        color = "#d4a017"
+    else:
+        color = "#d9534f"
+
+    return {
+        "title": {
+            "text": title,
+            "left": "center",
+            "textStyle": {"fontSize": 15, "color": "#5d4037", "fontWeight": "600"},
+        },
+        "tooltip": {"formatter": "{a} <br/>{b} : {c}%"},
+        "series": [
+            {
+                "name": title,
+                "type": "gauge",
+                "startAngle": 180,
+                "endAngle": 0,
+                "min": min_val,
+                "max": max_val,
+                "detail": {
+                    "valueAnimation": True,
+                    "fontSize": 24,
+                    "fontWeight": "700",
+                    "color": color,
+                    "formatter": "{value}%",
+                },
+                "data": [{"value": round(value, 1), "name": "Attainment"}],
+                "axisLine": {
+                    "lineStyle": {
+                        "width": 14,
+                        "color": [
+                            [0.33, "#d9534f"],
+                            [0.66, "#d4a017"],
+                            [1, "#7cb342"],
+                        ],
+                    }
+                },
+                "axisLabel": {"distance": 20, "color": "#6d4c41", "fontSize": 10},
+                "axisTick": {"distance": -10, "length": 6, "lineStyle": {"color": "#6d4c41"}},
+                "splitLine": {"distance": -12, "length": 8, "lineStyle": {"color": "#6d4c41"}},
+                "pointer": {
+                    "icon": "path://M12.8,0.1l12,40.1M9.7,0.2l-7.4,20.5M5.1,0.2l-5.6,18.2M1.9,0.2l-2.3,7.7",
+                    "length": 12,
+                    "width": 3,
+                },
+            }
+        ],
+    }
 
 
 def build_area_option(
@@ -331,17 +384,23 @@ def build_area_option(
         "title": {
             "text": title,
             "left": "left",
-            "textStyle": {"fontSize": 16, "color": "#94a3b8", "fontWeight": "500"},
+            "textStyle": {"fontSize": 15, "color": "#5d4037", "fontWeight": "600"},
         },
         "tooltip": {"trigger": "axis", "confine": True},
         "grid": {"left": "6%", "right": "4%", "bottom": "12%", "top": "14%", "containLabel": True},
-        "xAxis": {"type": "category", "data": x_vals, "boundaryGap": False,
-                  "axisLine": {"lineStyle": {"color": "#334155"}},
-                  "axisLabel": {"color": "#94a3b8", "fontSize": 11}},
-        "yAxis": {"type": "value",
-                  "axisLine": {"lineStyle": {"color": "#334155"}},
-                  "axisLabel": {"color": "#94a3b8", "fontSize": 11},
-                  "splitLine": {"lineStyle": {"color": "#1e293b", "type": "dashed"}}},
+        "xAxis": {
+            "type": "category",
+            "data": x_vals,
+            "boundaryGap": False,
+            "axisLine": {"lineStyle": {"color": "#c5a059"}},
+            "axisLabel": {"color": "#6d4c41", "fontSize": 10},
+        },
+        "yAxis": {
+            "type": "value",
+            "axisLine": {"lineStyle": {"color": "#c5a059"}},
+            "axisLabel": {"color": "#6d4c41", "fontSize": 10},
+            "splitLine": {"lineStyle": {"color": "#e8e2d8", "type": "dashed"}},
+        },
         "series": [
             {
                 "name": metric_col.replace("_", " ").title(),
@@ -349,17 +408,8 @@ def build_area_option(
                 "smooth": True,
                 "data": y_vals,
                 "showSymbol": False,
-                "lineStyle": {"width": 3, "color": "#818cf8"},
-                "areaStyle": {
-                    "color": {
-                        "type": "linear",
-                        "x": 0, "y": 0, "x2": 0, "y2": 1,
-                        "colorStops": [
-                            {"offset": 0, "color": "rgba(129, 140, 248, 0.5)"},
-                            {"offset": 1, "color": "rgba(15, 23, 42, 0.05)"},
-                        ],
-                    },
-                },
+                "lineStyle": {"width": 3, "color": "#c5a059"},
+                "areaStyle": CHART_GRADIENT,
             }
         ],
     }
@@ -390,7 +440,7 @@ def build_heatmap_option(
         "title": {
             "text": title,
             "left": "center",
-            "textStyle": {"fontSize": 16, "color": "#94a3b8", "fontWeight": "500"},
+            "textStyle": {"fontSize": 15, "color": "#5d4037", "fontWeight": "600"},
         },
         "tooltip": {
             "trigger": "item",
@@ -399,14 +449,14 @@ def build_heatmap_option(
         "xAxis": {
             "type": "category",
             "data": cols,
-            "axisLabel": {"rotate": 45, "color": "#94a3b8", "fontSize": 11},
+            "axisLabel": {"rotate": 45, "color": "#6d4c41", "fontSize": 10},
             "axisTick": {"show": False},
             "axisLine": {"show": False},
         },
         "yAxis": {
             "type": "category",
             "data": idx,
-            "axisLabel": {"color": "#94a3b8", "fontSize": 11},
+            "axisLabel": {"color": "#6d4c41", "fontSize": 10},
             "axisTick": {"show": False},
             "axisLine": {"show": False},
         },
@@ -418,9 +468,9 @@ def build_heatmap_option(
             "left": "center",
             "bottom": "5%",
             "inRange": {
-                "color": ["#ef4444", "#f8fafc", "#16a34a"],
+                "color": ["#d9534f", "#faf9f6", "#7cb342"],
             },
-            "controller": {"inRange": {"color": "#cbd5e1"}},
+            "controller": {"inRange": {"color": "#c5a059"}},
             "itemWidth": 20,
             "itemHeight": 140,
         },
@@ -434,10 +484,10 @@ def build_heatmap_option(
                 "label": {
                     "show": True,
                     "formatter": "{c}",
-                    "color": "#0f172a",
+                    "color": "#3e2723",
                     "fontWeight": "600",
                 },
-                "itemStyle": {"borderColor": "#0f172a", "borderWidth": 2},
+                "itemStyle": {"borderColor": "#faf9f6", "borderWidth": 2},
             }
         ],
     }
@@ -461,14 +511,14 @@ def build_treemap_option(
         data.append({
             "name": f"{c} ({v:,.2f})",
             "value": v,
-            "itemStyle": {"color": PREMIUM_COLORS[i % len(PREMIUM_COLORS)]},
+            "itemStyle": {"color": BEIGE_COLORS[i % len(BEIGE_COLORS)]},
         })
 
     return {
         "title": {
             "text": title,
             "left": "center",
-            "textStyle": {"fontSize": 16, "color": "#94a3b8", "fontWeight": "500"},
+            "textStyle": {"fontSize": 15, "color": "#5d4037", "fontWeight": "600"},
         },
         "tooltip": {
             "trigger": "item",
@@ -491,7 +541,7 @@ def build_treemap_option(
                     "height": 30,
                 },
                 "itemStyle": {
-                    "borderColor": "#0f172a",
+                    "borderColor": "#faf9f6",
                     "borderWidth": 2,
                     "gapWidth": 2,
                 },
@@ -519,7 +569,7 @@ def build_funnel_option(
         "title": {
             "text": title,
             "left": "center",
-            "textStyle": {"fontSize": 16, "color": "#94a3b8", "fontWeight": "500"},
+            "textStyle": {"fontSize": 15, "color": "#5d4037", "fontWeight": "600"},
         },
         "tooltip": {
             "trigger": "item",
@@ -546,12 +596,12 @@ def build_funnel_option(
                     "fontSize": 12,
                 },
                 "itemStyle": {
-                    "borderColor": "#0f172a",
+                    "borderColor": "#faf9f6",
                     "borderWidth": 2,
                     "borderRadius": 4,
                     "opacity": 0.95,
                 },
-                "color": PREMIUM_COLORS,
+                "color": BEIGE_COLORS,
                 "data": [
                     {"value": v, "name": c}
                     for c, v in zip(cats, vals)
@@ -579,7 +629,7 @@ def build_scatter_option(
     for i in range(len(work)):
         item = {
             "value": [x_vals[i], y_vals[i]],
-            "itemStyle": {"color": PREMIUM_COLORS[i % len(PREMIUM_COLORS)]},
+            "itemStyle": {"color": BEIGE_COLORS[i % len(BEIGE_COLORS)]},
         }
         if color_col and color_col in work.columns:
             item["name"] = str(work[color_col].iloc[i])
@@ -589,7 +639,7 @@ def build_scatter_option(
         "title": {
             "text": title,
             "left": "left",
-            "textStyle": {"fontSize": 16, "color": "#94a3b8", "fontWeight": "500"},
+            "textStyle": {"fontSize": 15, "color": "#5d4037", "fontWeight": "600"},
         },
         "tooltip": {
             "trigger": "item",
@@ -600,20 +650,20 @@ def build_scatter_option(
             "name": x_col.replace("_", " ").title(),
             "nameLocation": "middle",
             "nameGap": 30,
-            "nameTextStyle": {"color": "#94a3b8", "fontSize": 12},
-            "axisLine": {"lineStyle": {"color": "#334155"}},
-            "axisLabel": {"color": "#94a3b8", "fontSize": 11},
-            "splitLine": {"lineStyle": {"color": "#1e293b", "type": "dashed"}},
+            "nameTextStyle": {"color": "#6d4c41", "fontSize": 12},
+            "axisLine": {"lineStyle": {"color": "#c5a059"}},
+            "axisLabel": {"color": "#6d4c41", "fontSize": 10},
+            "splitLine": {"lineStyle": {"color": "#e8e2d8", "type": "dashed"}},
         },
         "yAxis": {
             "type": "value",
             "name": y_col.replace("_", " ").title(),
             "nameLocation": "middle",
             "nameGap": 40,
-            "nameTextStyle": {"color": "#94a3b8", "fontSize": 12},
-            "axisLine": {"lineStyle": {"color": "#334155"}},
-            "axisLabel": {"color": "#94a3b8", "fontSize": 11},
-            "splitLine": {"lineStyle": {"color": "#1e293b", "type": "dashed"}},
+            "nameTextStyle": {"color": "#6d4c41", "fontSize": 12},
+            "axisLine": {"lineStyle": {"color": "#c5a059"}},
+            "axisLabel": {"color": "#6d4c41", "fontSize": 10},
+            "splitLine": {"lineStyle": {"color": "#e8e2d8", "type": "dashed"}},
         },
         "grid": {"left": "12%", "right": "6%", "bottom": "14%", "top": "14%", "containLabel": True},
         "series": [
@@ -624,7 +674,7 @@ def build_scatter_option(
                 "symbolSize": 10,
                 "emphasis": {
                     "scale": True,
-                    "itemStyle": {"shadowBlur": 10, "shadowColor": "rgba(129, 140, 248, 0.5)"},
+                    "itemStyle": {"shadowBlur": 10, "shadowColor": "rgba(197, 160, 89, 0.4)"},
                 },
             }
         ],
@@ -640,7 +690,6 @@ def build_radial_bar_option(
         return {}
 
     series = []
-    step = 360 / max(len(metrics), 1)
     for i, (label, value, color) in enumerate(metrics):
         pct = max(0, min(100, value))
         series.append({
@@ -655,10 +704,10 @@ def build_radial_bar_option(
             "splitNumber": 4,
             "axisLine": {
                 "lineStyle": {
-                    "width": 14,
+                    "width": 12,
                     "color": [
                         [pct / 100, color],
-                        [1, "#1e293b"],
+                        [1, "#e8e2d8"],
                     ],
                 }
             },
@@ -669,7 +718,7 @@ def build_radial_bar_option(
             "title": {
                 "show": True,
                 "offsetCenter": [0, f"{-60 + i * 22}%"],
-                "textStyle": {"fontSize": 13, "color": "#94a3b8", "fontWeight": "600"},
+                "textStyle": {"fontSize": 13, "color": "#6d4c41", "fontWeight": "600"},
             },
             "detail": {
                 "show": True,
@@ -687,7 +736,7 @@ def build_radial_bar_option(
         "title": {
             "text": title,
             "left": "center",
-            "textStyle": {"fontSize": 16, "color": "#94a3b8", "fontWeight": "500"},
+            "textStyle": {"fontSize": 15, "color": "#5d4037", "fontWeight": "600"},
         },
         "tooltip": {"trigger": "item"},
         "series": series,
@@ -713,40 +762,40 @@ def build_comparison_bar_option(
         "title": {
             "text": title,
             "left": "left",
-            "textStyle": {"fontSize": 16, "color": "#94a3b8", "fontWeight": "500"},
+            "textStyle": {"fontSize": 15, "color": "#5d4037", "fontWeight": "600"},
         },
         "tooltip": {"trigger": "axis", "confine": True},
         "legend": {
             "data": ["Actual", "Target"],
             "top": 10,
-            "textStyle": {"color": "#94a3b8", "fontSize": 12},
+            "textStyle": {"color": "#6d4c41", "fontSize": 11},
         },
         "grid": {"left": "5%", "right": "4%", "bottom": "14%", "containLabel": True},
         "xAxis": {
             "type": "category",
             "data": cats,
-            "axisLabel": {"rotate": 45, "color": "#94a3b8", "fontSize": 11},
-            "axisLine": {"lineStyle": {"color": "#334155"}},
+            "axisLabel": {"rotate": 45, "color": "#6d4c41", "fontSize": 10},
+            "axisLine": {"lineStyle": {"color": "#c5a059"}},
         },
         "yAxis": {
             "type": "value",
-            "axisLine": {"lineStyle": {"color": "#334155"}},
-            "axisLabel": {"color": "#94a3b8", "fontSize": 11},
-            "splitLine": {"lineStyle": {"color": "#1e293b", "type": "dashed"}},
+            "axisLine": {"lineStyle": {"color": "#c5a059"}},
+            "axisLabel": {"color": "#6d4c41", "fontSize": 10},
+            "splitLine": {"lineStyle": {"color": "#e8e2d8", "type": "dashed"}},
         },
         "series": [
             {
                 "name": "Actual",
                 "type": "bar",
                 "data": actual_vals,
-                "itemStyle": {"color": "#818cf8", "borderRadius": [4, 4, 0, 0]},
+                "itemStyle": {"color": "#c5a059", "borderRadius": [4, 4, 0, 0]},
                 "barWidth": "35%",
             },
             {
                 "name": "Target",
                 "type": "bar",
                 "data": target_vals,
-                "itemStyle": {"color": "#c4b5fd", "borderRadius": [4, 4, 0, 0]},
+                "itemStyle": {"color": "#d4b483", "borderRadius": [4, 4, 0, 0]},
                 "barWidth": "35%",
             },
         ],
@@ -772,8 +821,8 @@ def build_sparkline_option(
                 "data": values,
                 "showSymbol": False,
                 "smooth": True,
-                "lineStyle": {"width": 2, "color": "#818cf8"},
-                "areaStyle": {"color": "rgba(129, 140, 248, 0.15)"},
+                "lineStyle": {"width": 2, "color": "#c5a059"},
+                "areaStyle": {"color": "rgba(197, 160, 89, 0.15)"},
             }
         ],
     }

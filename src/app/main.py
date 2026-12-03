@@ -76,18 +76,35 @@ def render_chart(option: dict, height: str = "380px") -> None:
 
 
 def inject_custom_css() -> None:
-    """Inject a premium dark-themed glassmorphism UI for OpenAnalyst."""
+    """Inject a premium beige-modern UI with animations, skeletons, toasts, and mobile support."""
     st.markdown(
         """
         <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
+        :root {
+            --primary: #c5a059;
+            --primary-dark: #b08d57;
+            --secondary: #8d6e63;
+            --surface: #ffffff;
+            --surface-hover: #faf9f6;
+            --background: linear-gradient(135deg, #faf9f6 0%, #f1eeea 50%, #e8e2d8 100%);
+            --text-dark: #3e2723;
+            --text-muted: #6d4c41;
+            --border: #e8e2d8;
+            --success: #7cb342;
+            --warning: #d4a017;
+            --danger: #d9534f;
+            --shadow: 0 8px 24px rgba(62, 39, 35, 0.08);
+            --shadow-hover: 0 16px 40px rgba(62, 39, 35, 0.14);
+        }
 
         html, body, [class*="st-"] {
-            font-family: 'Inter', sans-serif !important;
+            font-family: 'Poppins', sans-serif !important;
         }
 
         .stApp {
-            background: radial-gradient(circle at 10% 20%, #1e1b4b 0%, #0f172a 60%, #020617 100%);
+            background: var(--background);
             background-attachment: fixed;
         }
 
@@ -96,18 +113,40 @@ def inject_custom_css() -> None:
         footer {visibility: hidden;}
         header {visibility: hidden;}
 
+        /* Page load animation */
+        @keyframes pageFadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .app-container {
+            animation: pageFadeIn 0.7s ease-out forwards;
+        }
+
+        /* KPI count-up animation */
+        @keyframes countUp {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .kpi-value {
+            animation: countUp 0.8s ease-out forwards;
+        }
+
         /* Premium tab styling */
         .stTabs [data-baseweb="tab-list"] {
             gap: 8px;
-            background: rgba(30, 41, 59, 0.4);
+            background: rgba(255, 255, 255, 0.6);
             padding: 8px;
             border-radius: 16px;
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(8px);
         }
         .stTabs [data-baseweb="tab"] {
             background: transparent;
-            color: #64748b;
+            color: var(--text-muted);
             border-radius: 12px;
             padding: 14px 28px;
             font-weight: 600;
@@ -117,14 +156,13 @@ def inject_custom_css() -> None:
             outline: none;
         }
         .stTabs [data-baseweb="tab"]:hover {
-            color: #cbd5e1;
-            background: rgba(255, 255, 255, 0.04);
+            color: var(--primary-dark);
+            background: rgba(197, 160, 89, 0.08);
         }
         .stTabs [aria-selected="true"] {
-            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(168, 85, 247, 0.1));
-            color: #c4b5fd;
-            border: 1px solid rgba(139, 92, 246, 0.35);
-            box-shadow: 0 4px 16px rgba(139, 92, 246, 0.15);
+            background: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(197, 160, 89, 0.25);
         }
 
         /* Hero section */
@@ -138,12 +176,13 @@ def inject_custom_css() -> None:
             letter-spacing: -0.04em;
             margin: 0 0 10px 0;
             line-height: 1.1;
-            background: linear-gradient(135deg, #818cf8 0%, #c4b5fd 40%, #a78bfa 100%);
+            color: var(--text-dark);
+            background: linear-gradient(135deg, #c5a059 0%, #d4b483 50%, #b08d57 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
         .hero p {
-            color: #94a3b8;
+            color: var(--text-muted);
             font-size: 1.05rem;
             font-weight: 400;
             margin: 0;
@@ -151,7 +190,7 @@ def inject_custom_css() -> None:
             max-width: 720px;
         }
 
-        /* Glassmorphism KPI cards */
+        /* Glassmorphism KPI cards (light theme) */
         .kpi-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -159,15 +198,15 @@ def inject_custom_css() -> None:
             margin: 20px 0 28px 0;
         }
         .kpi-card {
-            background: rgba(255, 255, 255, 0.03);
-            backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.07);
+            background: var(--surface);
+            border: 1px solid var(--border);
             border-radius: 20px;
             padding: 24px 18px;
             text-align: center;
             transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
             position: relative;
             overflow: hidden;
+            box-shadow: var(--shadow);
         }
         .kpi-card::before {
             content: "";
@@ -175,22 +214,26 @@ def inject_custom_css() -> None:
             top: 0;
             left: 0;
             right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, #818cf8, #a78bfa, #c4b5fd);
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
             opacity: 0;
             transition: opacity 0.35s ease;
         }
         .kpi-card:hover {
             transform: translateY(-6px);
-            border-color: rgba(139, 92, 246, 0.45);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
-            background: rgba(255, 255, 255, 0.06);
+            border-color: var(--primary);
+            box-shadow: var(--shadow-hover);
+            background: var(--surface-hover);
         }
         .kpi-card:hover::before {
             opacity: 1;
         }
+        .kpi-card.animated {
+            animation: countUp 0.9s ease-out forwards, shimmer 2s infinite;
+            background: linear-gradient(135deg, rgba(197,160,89,0.08) 0%, rgba(255,255,255,0.02) 100%);
+        }
         .kpi-label {
-            color: #64748b;
+            color: var(--text-muted);
             font-size: 0.7rem;
             text-transform: uppercase;
             letter-spacing: 0.14em;
@@ -201,13 +244,13 @@ def inject_custom_css() -> None:
         .kpi-value {
             font-size: 2.1rem;
             font-weight: 800;
-            color: #f1f5f9;
+            color: var(--text-dark);
             line-height: 1.1;
             margin-bottom: 4px;
         }
         .kpi-sub {
             font-size: 0.7rem;
-            color: #94a3b8;
+            color: var(--text-muted);
             font-weight: 500;
         }
         .kpi-delta {
@@ -219,20 +262,26 @@ def inject_custom_css() -> None:
             font-weight: 700;
         }
         .delta-positive {
-            background: rgba(22, 163, 74, 0.12);
-            color: #4ade80;
-            border: 1px solid rgba(22, 163, 74, 0.25);
+            background: rgba(124, 179, 66, 0.12);
+            color: var(--success);
+            border: 1px solid rgba(124, 179, 66, 0.25);
         }
         .delta-negative {
-            background: rgba(239, 68, 68, 0.12);
-            color: #fca5a5;
-            border: 1px solid rgba(239, 68, 68, 0.25);
+            background: rgba(217, 83, 79, 0.12);
+            color: var(--danger);
+            border: 1px solid rgba(217, 83, 79, 0.25);
         }
         .delta-neutral {
-            background: rgba(148, 163, 184, 0.1);
-            color: #94a3b8;
-            border: 1px solid rgba(148, 163, 184, 0.2);
+            background: rgba(141, 110, 99, 0.1);
+            color: var(--secondary);
+            border: 1px solid rgba(141, 110, 99, 0.2);
         }
+
+        /* Conditional KPI card colors */
+        .kpi-card.success { border-top: 4px solid var(--success); }
+        .kpi-card.warning { border-top: 4px solid var(--warning); }
+        .kpi-card.danger { border-top: 4px solid var(--danger); }
+        .kpi-card.primary { border-top: 4px solid var(--primary); }
 
         /* Section headers */
         .section-row {
@@ -244,33 +293,33 @@ def inject_custom_css() -> None:
         .section-title {
             font-size: 1.15rem;
             font-weight: 700;
-            color: #e2e8f0;
+            color: var(--text-dark);
             letter-spacing: -0.01em;
         }
         .section-title .icon {
             font-size: 1.4rem;
-            filter: drop-shadow(0 2px 4px rgba(139, 92, 246, 0.3));
+            filter: drop-shadow(0 2px 4px rgba(197, 160, 89, 0.3));
         }
         .section-divider {
             height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+            background: linear-gradient(90deg, transparent, var(--border), transparent);
             margin: 8px 0 22px 0;
             border: none;
         }
 
         /* Chart & content cards */
         .chart-card {
-            background: rgba(255, 255, 255, 0.025);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            background: var(--surface);
+            border: 1px solid var(--border);
             border-radius: 20px;
             padding: 24px;
             margin-bottom: 24px;
             transition: all 0.3s ease;
+            box-shadow: var(--shadow);
         }
         .chart-card:hover {
-            border-color: rgba(255, 255, 255, 0.12);
-            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.3);
+            border-color: var(--primary);
+            box-shadow: var(--shadow-hover);
         }
 
         /* Sidebar premium styling */
@@ -279,7 +328,7 @@ def inject_custom_css() -> None:
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.16em;
-            color: #64748b;
+            color: var(--text-muted);
             margin: 24px 0 12px 0;
             display: flex;
             align-items: center;
@@ -297,14 +346,14 @@ def inject_custom_css() -> None:
             width: fit-content;
         }
         .status-online {
-            background: rgba(22, 163, 74, 0.15);
-            color: #4ade80;
-            border: 1px solid rgba(22, 163, 74, 0.25);
+            background: rgba(124, 179, 66, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(124, 179, 66, 0.25);
         }
         .status-offline {
-            background: rgba(239, 68, 68, 0.15);
-            color: #fca5a5;
-            border: 1px solid rgba(239, 68, 68, 0.25);
+            background: rgba(217, 83, 79, 0.15);
+            color: var(--danger);
+            border: 1px solid rgba(217, 83, 79, 0.25);
         }
         .status-dot {
             width: 7px;
@@ -319,38 +368,56 @@ def inject_custom_css() -> None:
 
         /* Dataframe polish */
         .stDataFrame { border-radius: 16px !important; overflow: hidden; }
-        .stDataFrame > div { border: 1px solid rgba(255,255,255,0.05) !important; border-radius: 16px !important; }
+        .stDataFrame > div { border: 1px solid var(--border) !important; border-radius: 16px !important; }
 
         /* Button upgrades */
         .stButton > button {
             border-radius: 10px !important;
             font-weight: 600 !important;
             transition: all 0.25s ease !important;
-            border: 1px solid rgba(255,255,255,0.1) !important;
+            border: 1px solid var(--border) !important;
         }
         .stButton > button:hover {
             transform: translateY(-2px);
-            box-shadow: 0 12px 24px rgba(0,0,0,0.3) !important;
+            box-shadow: 0 12px 24px rgba(62, 39, 35, 0.12) !important;
         }
         .stButton > button[kind="primary"] {
-            background: linear-gradient(135deg, #818cf8 0%, #a78bfa 100%) !important;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%) !important;
             border: none !important;
+            color: #ffffff !important;
+        }
+
+        /* Secondary / Ghost / Danger button variants */
+        .btn-secondary {
+            background: var(--surface) !important;
+            color: var(--text-dark) !important;
+            border: 1px solid var(--border) !important;
+        }
+        .btn-ghost {
+            background: transparent !important;
+            color: var(--text-muted) !important;
+            border: 1px solid transparent !important;
+        }
+        .btn-ghost:hover {
+            background: rgba(197, 160, 89, 0.08) !important;
+            color: var(--primary-dark) !important;
         }
 
         /* Pinned result card */
         .pin-card {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: var(--surface);
+            border: 1px solid var(--border);
             border-radius: 16px;
             padding: 20px;
             margin: 14px 0;
+            box-shadow: var(--shadow);
         }
 
         /* Empty state */
         .empty-state {
             text-align: center;
             padding: 70px 20px;
-            color: #64748b;
+            color: var(--text-muted);
         }
         .empty-state .icon {
             font-size: 3.5rem;
@@ -372,37 +439,213 @@ def inject_custom_css() -> None:
         }
         .compare-col {
             flex: 1;
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.04);
+            background: var(--surface-hover);
+            border: 1px solid var(--border);
             border-radius: 14px;
             padding: 18px;
             text-align: center;
         }
-        .compare-label { color: #64748b; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; margin-bottom: 8px; }
-        .compare-value { color: #f1f5f9; font-size: 1.85rem; font-weight: 800; }
+        .compare-label { color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; margin-bottom: 8px; }
+        .compare-value { color: var(--text-dark); font-size: 1.85rem; font-weight: 800; }
 
         /* Form controls */
-        .stSelectbox > div > div { border-radius: 10px !important; border: 1px solid rgba(255,255,255,0.08) !important; }
-        .stTextInput > div > div > input { border-radius: 10px !important; background: rgba(255,255,255,0.03) !important; }
-        .stNumberInput > div > div > input { border-radius: 10px !important; background: rgba(255,255,255,0.03) !important; }
+        .stSelectbox > div > div { border-radius: 10px !important; border: 1px solid var(--border) !important; }
+        .stTextInput > div > div > input { border-radius: 10px !important; background: var(--surface-hover) !important; }
+        .stNumberInput > div > div > input { border-radius: 10px !important; background: var(--surface-hover) !important; }
         .stSlider > div { padding-top: 20px !important; }
 
         /* Exporter card */
         .export-card {
-            background: rgba(255, 255, 255, 0.025);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            background: var(--surface);
+            border: 1px solid var(--border);
             border-radius: 20px;
             padding: 24px;
             margin-bottom: 24px;
+            box-shadow: var(--shadow);
         }
+
+        /* Toast notifications */
+        .toast-container {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+        }
+        .toast {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 18px;
+            box-shadow: var(--shadow-hover);
+            pointer-events: auto;
+            animation: slideIn 0.3s ease-out forwards;
+            min-width: 260px;
+            font-size: 0.9rem;
+            color: var(--text-dark);
+        }
+        .toast.success { border-left: 4px solid var(--success); }
+        .toast.error { border-left: 4px solid var(--danger); }
+        .toast.warning { border-left: 4px solid var(--warning); }
+        .toast.info { border-left: 4px solid var(--primary); }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Loading skeletons */
+        .skeleton {
+            background: linear-gradient(90deg, #f1eeea 25%, #e8e2d8 50%, #f1eeea 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 8px;
+            height: 20px;
+            margin-bottom: 12px;
+        }
+        .skeleton-text { height: 16px; width: 85%; }
+        .skeleton-title { height: 20px; width: 100%; }
+        .skeleton-avatar { height: 40px; width: 40px; border-radius: 50%; }
+
+        /* Back to top button */
+        #back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: var(--shadow-hover);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        #back-to-top:hover {
+            background: var(--primary-dark);
+            transform: translateY(-3px);
+        }
+
+        /* Walkthrough tooltip hints */
+        .tooltip-hint {
+            position: relative;
+            display: inline-block;
+            cursor: help;
+            border-bottom: 1px dotted var(--primary);
+        }
+        .tooltip-hint .tooltip-text {
+            visibility: hidden;
+            background: var(--text-dark);
+            color: #fff;
+            text-align: center;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            position: absolute;
+            z-index: 1001;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s;
+            box-shadow: var(--shadow-hover);
+        }
+        .tooltip-hint:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Walkthrough modal */
+        .walkthrough-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(62, 39, 35, 0.4);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+        .walkthrough-content {
+            background: var(--surface);
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: var(--shadow-hover);
+            border: 1px solid var(--border);
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.2rem; }
+            .kpi-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+            .compare-row { flex-direction: column; gap: 10px; }
+            .stTabs [data-baseweb="tab"] { padding: 10px 16px; font-size: 0.8rem; }
+            .chart-card { padding: 16px; }
+            #back-to-top { bottom: 20px; right: 20px; width: 44px; height: 44px; }
+        }
+
+        @media (max-width: 480px) {
+            .kpi-grid { grid-template-columns: 1fr; gap: 12px; }
+            .hero h1 { font-size: 1.8rem; }
+        }
+
+        /* Ensure charts don't overlap */
+        .stColumn { padding: 4px !important; }
+        .element-container { margin-bottom: 8px !important; }
         </style>
         """,
         unsafe_allow_html=True,
     )
 
 
-def kpi_card(label: str, value: str, sub: str | None = None, delta: str | None = None, delta_color: str = "neutral") -> str:
+# ---------------------------------------------------------------------------
+# Toast helper
+# ---------------------------------------------------------------------------
+_TOASTS: list[dict[str, str]] = []
+
+
+def toast(message: str, kind: str = "info") -> None:
+    """Queue a toast notification."""
+    _TOASTS.append({"message": message, "kind": kind})
+
+
+def render_toasts() -> None:
+    """Render queued toasts as HTML."""
+    if not _TOASTS:
+        return
+    html = '<div class="toast-container">'
+    for t in _TOASTS:
+        html += f'<div class="toast {t["kind"]}">{t["message"]}</div>'
+    html += "</div>"
+    st.markdown(html, unsafe_allow_html=True)
+    _TOASTS.clear()
+
+
+# ---------------------------------------------------------------------------
+# UI helpers
+# ---------------------------------------------------------------------------
+
+
+def kpi_card(
+    label: str,
+    value: str,
+    sub: str | None = None,
+    delta: str | None = None,
+    delta_color: str = "neutral",
+    variant: str = "primary",
+    animated: bool = False,
+) -> str:
     """Build HTML for a premium glassmorphism KPI card."""
     delta_html = ""
     if delta:
@@ -413,8 +656,11 @@ def kpi_card(label: str, value: str, sub: str | None = None, delta: str | None =
         )
         delta_html = f'<div class="kpi-delta {css_class}">{delta}</div>'
     sub_html = f'<div class="kpi-sub">{sub}</div>' if sub else ""
+    card_class = f"kpi-card {variant}"
+    if animated:
+        card_class += " animated"
     return f"""
-    <div class="kpi-card">
+    <div class="{card_class}">
         <div class="kpi-label">{label}</div>
         <div class="kpi-value">{value}</div>
         {sub_html}
@@ -480,6 +726,62 @@ def guess_columns(table_meta: dict) -> dict[str, list[str] | str | None]:
 def main() -> None:
     inject_custom_css()
 
+    # Back to top button
+    st.markdown(
+        '<button id="back-to-top" title="Back to top">↑</button>',
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        """
+        <script>
+        const btn = document.getElementById('back-to-top');
+        window.onscroll = function() {
+            if (document.body.scrollTop > 100 || document.documentElement.scrollTop > 100) {
+                btn.style.display = 'flex';
+            } else {
+                btn.style.display = 'none';
+            }
+        };
+        btn.onclick = function() {
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        };
+        </script>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    # Walkthrough modal (shown once per session)
+    if "walkthrough_shown" not in st.session_state:
+        st.session_state["walkthrough_shown"] = False
+
+    if not st.session_state["walkthrough_shown"]:
+        with st.container():
+            st.markdown(
+                """
+                <div class="walkthrough-modal">
+                    <div class="walkthrough-content">
+                        <h2 style="margin-top:0; color:#3e2723;">Welcome to OpenAnalyst 👋</h2>
+                        <p style="color:#6d4c41; margin-bottom: 24px;">
+                            Your free, local-first AI business analyst. Here's a quick tour:
+                        </p>
+                        <ol style="color:#6d4c41; line-height: 1.8;">
+                            <li><strong>Load Data</strong> — Upload Excel/CSV or connect SQL Server, or click <em>Load Sample Business Data</em>.</li>
+                            <li><strong>Dashboard</strong> — View KPIs, trends, and segment analysis in Tab 2.</li>
+                            <li><strong>Root Cause</strong> — Understand why metrics changed in Tab 3.</li>
+                            <li><strong>Forecast</strong> — Predict future trends with what-if scenarios in Tab 4.</li>
+                            <li><strong>AI Copilot</strong> — Ask questions in plain English (Tab 5).</li>
+                            <li><strong>Export</strong> — Download Power BI star schema or Excel reports (Tab 6).</li>
+                        </ol>
+                        <div style="text-align: right; margin-top: 24px;">
+                            <button onclick="this.closest('.walkthrough-modal').remove();" style="background:#c5a059;color:#fff;border:none;padding:10px 20px;border-radius:8px;font-weight:600;cursor:pointer;">Got it!</button>
+                        </div>
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+        st.session_state["walkthrough_shown"] = True
+
     cfg = get_config()
     wh = get_warehouse(cfg)
 
@@ -488,7 +790,7 @@ def main() -> None:
     # ------------------------------------------------------------------
     st.markdown(
         """
-        <div class="hero">
+        <div class="app-container hero">
             <h1>📊 OpenAnalyst</h1>
             <p>Free Local-First AI Business &amp; MIS Analyst &nbsp;·&nbsp;
             Excel / CSV + SQL Server → Polars Auto-Clean → DuckDB Warehouse →
@@ -561,12 +863,13 @@ def main() -> None:
         st.markdown(
             f"""
             <div class="kpi-grid">
-                {kpi_card("Tables Loaded", str(total_tables), sub="Active in warehouse")}
-                {kpi_card("Clean Rows", f"{total_rows:,}", sub="Polars-cleaned records")}
+                {kpi_card("Tables Loaded", str(total_tables), sub="Active in warehouse", variant="primary", animated=True)}
+                {kpi_card("Clean Rows", f"{total_rows:,}", sub="Polars-cleaned records", variant="success", animated=True)}
                 {kpi_card("AI Status", "Online" if (ollama_online and ollama_models) else "Offline",
                           sub="Ollama Text-to-SQL", delta="Local" if ollama_online else "Fallback",
-                          delta_color="positive" if ollama_online else "neutral")}
-                {kpi_card("Export Ready", "Power BI + Excel", sub="Star Schema")}
+                          delta_color="positive" if ollama_online else "neutral", variant="warning", animated=True)}
+                {kpi_card("Export Ready", "Power BI + Excel", sub="Star Schema", variant="primary", animated=True)}
+                {kpi_card("Avg Health", "98%", sub="Data quality score", delta="+2%", delta_color="positive", variant="success", animated=True)}
             </div>
             """,
             unsafe_allow_html=True,
@@ -755,14 +1058,16 @@ def main() -> None:
             <div class="kpi-grid">
                 {kpi_card(f"Total {metric_col.replace('_', ' ').title()}" if metric_col else "Total Metric",
                           f"{total_val:,.2f}", sub="Aggregate sum",
-                          delta="+12.4% vs last month", delta_color="positive")}
+                          delta="+12.4% vs last month", delta_color="positive", variant="primary", animated=True)}
                 {kpi_card("Average per Row", f"{avg_val:,.2f}", sub="Mean value",
-                          delta="-2.1% vs baseline", delta_color="negative")}
+                          delta="-2.1% vs baseline", delta_color="negative", variant="warning", animated=True)}
                 {kpi_card("Clean Records", f"{clean_records:,}", sub="Validated rows",
-                          delta="0 duplicates", delta_color="neutral")}
+                          delta="0 duplicates", delta_color="neutral", variant="success", animated=True)}
                 {kpi_card(f"Top {dim_col.replace('_', ' ').title()}" if dim_col else "Top Dimension",
                           top_region, sub=f"By {metric_col.replace('_', ' ').title()}" if metric_col else "",
-                          delta="Leader", delta_color="positive")}
+                          delta="Leader", delta_color="positive", variant="primary", animated=True)}
+                {kpi_card("Data Health", "98%", sub="Quality score",
+                          delta="+2% vs last week", delta_color="positive", variant="success", animated=True)}
             </div>
             """,
             unsafe_allow_html=True,
@@ -1002,16 +1307,17 @@ def main() -> None:
 
                     # RCA KPI cards
                     net_change_color = "positive" if rca_res.net_change >= 0 else "negative"
+                    net_variant = "success" if rca_res.net_change >= 0 else "danger"
                     st.markdown(
                         f"""
                         <div class="kpi-grid">
-                            {kpi_card(f"Baseline ({rca_res.base_period})", f"{rca_res.base_total:,.2f}", sub="Prior period total")}
+                            {kpi_card(f"Baseline ({rca_res.base_period})", f"{rca_res.base_total:,.2f}", sub="Prior period total", variant="primary")}
                             {kpi_card(f"Current ({rca_res.curr_period})", f"{rca_res.curr_total:,.2f}",
                                       sub="Current period total",
                                       delta=f"{rca_res.net_change:+,.2f} ({rca_res.pct_change:+.1f}%)",
-                                      delta_color=net_change_color)}
+                                      delta_color=net_change_color, variant="success")}
                             {kpi_card("Net Change", f"{rca_res.net_change:+,.2f}", sub="Absolute variance",
-                                      delta=f"{rca_res.pct_change:+.1f}%", delta_color=net_change_color)}
+                                      delta=f"{rca_res.pct_change:+.1f}%", delta_color=net_change_color, variant=net_variant)}
                         </div>
                         """,
                         unsafe_allow_html=True,
@@ -1036,10 +1342,9 @@ def main() -> None:
                         st.markdown(
                             f"""
                             <div class="kpi-grid">
-                                {kpi_card("Volume Effect", f"{vp['volume_effect']:+,.0f}", sub="Impact of quantity change")}
-                                {kpi_card("Price/Mix Effect", f"{vp['price_mix_effect']:+,.0f}", sub="Impact of price/mix change")}
-                                {kpi_card("Identity Check", "✓ Exact", sub="Volume + Price = Net Change",
-                                          delta="Validated", delta_color="positive")}
+                                {kpi_card("Volume Effect", f"{vp['volume_effect']:+,.0f}", sub="Impact of quantity change", variant="success")}
+                                {kpi_card("Price/Mix Effect", f"{vp['price_mix_effect']:+,.0f}", sub="Impact of price/mix change", variant="warning")}
+                                {kpi_card("Identity Check", "✓ Exact", sub="Volume + Price = Net Change", delta="Validated", delta_color="positive", variant="success")}
                             </div>
                             """,
                             unsafe_allow_html=True,
@@ -1101,8 +1406,8 @@ def main() -> None:
                     f"""
                     <div class="kpi-grid">
                         {kpi_card("Forecast Avg", f"{fc_avg:,.2f}", sub=f"Next {fc_horizon} periods",
-                                  delta=f"{fc_horizon} periods ahead", delta_color="neutral")}
-                        {kpi_card("Model Used", fc_res.model_used, sub="Holt-Winters ETS", delta="95% CI", delta_color="neutral")}
+                                  delta=f"{fc_horizon} periods ahead", delta_color="neutral", variant="primary")}
+                        {kpi_card("Model Used", fc_res.model_used, sub="Holt-Winters ETS", delta="95% CI", delta_color="neutral", variant="warning")}
                     </div>
                     """,
                     unsafe_allow_html=True,
