@@ -298,3 +298,482 @@ def build_forecast_option(
             },
         ],
     }
+
+
+# ---------------------------------------------------------------------------
+# Premium chart builders for high-end dashboard
+# ---------------------------------------------------------------------------
+
+PREMIUM_COLORS = [
+    "#818cf8", "#a78bfa", "#c4b5fd", "#ddd6fe",
+    "#22d3ee", "#67e8f9", "#a5f3fc",
+    "#f472b6", "#fbcfe8", "#fce7f3",
+    "#34d399", "#86efac", "#bbf7d0",
+]
+
+
+def build_area_option(
+    df: pd.DataFrame,
+    date_col: str,
+    metric_col: str,
+    title: str,
+) -> dict[str, Any]:
+    """Build a premium gradient area chart for time-series trends."""
+    if df.empty:
+        return {}
+    work = df.copy()
+    work[date_col] = pd.to_datetime(work[date_col]).dt.strftime("%Y-%m-%d")
+    work = work.sort_values(date_col)
+    x_vals = work[date_col].tolist()
+    y_vals = [round(float(v), 2) if pd.notna(v) else 0.0 for v in work[metric_col]]
+
+    return {
+        "title": {
+            "text": title,
+            "left": "left",
+            "textStyle": {"fontSize": 16, "color": "#94a3b8", "fontWeight": "500"},
+        },
+        "tooltip": {"trigger": "axis", "confine": True},
+        "grid": {"left": "6%", "right": "4%", "bottom": "12%", "top": "14%", "containLabel": True},
+        "xAxis": {"type": "category", "data": x_vals, "boundaryGap": False,
+                  "axisLine": {"lineStyle": {"color": "#334155"}},
+                  "axisLabel": {"color": "#94a3b8", "fontSize": 11}},
+        "yAxis": {"type": "value",
+                  "axisLine": {"lineStyle": {"color": "#334155"}},
+                  "axisLabel": {"color": "#94a3b8", "fontSize": 11},
+                  "splitLine": {"lineStyle": {"color": "#1e293b", "type": "dashed"}}},
+        "series": [
+            {
+                "name": metric_col.replace("_", " ").title(),
+                "type": "line",
+                "smooth": True,
+                "data": y_vals,
+                "showSymbol": False,
+                "lineStyle": {"width": 3, "color": "#818cf8"},
+                "areaStyle": {
+                    "color": {
+                        "type": "linear",
+                        "x": 0, "y": 0, "x2": 0, "y2": 1,
+                        "colorStops": [
+                            {"offset": 0, "color": "rgba(129, 140, 248, 0.5)"},
+                            {"offset": 1, "color": "rgba(15, 23, 42, 0.05)"},
+                        ],
+                    },
+                },
+            }
+        ],
+    }
+
+
+def build_heatmap_option(
+    df: pd.DataFrame,
+    title: str = "Correlation Heatmap",
+) -> dict[str, Any]:
+    """Build a premium correlation heatmap for numeric columns."""
+    if df.empty:
+        return {}
+    numeric = df.select_dtypes(include="number")
+    if numeric.empty or numeric.shape[1] < 2:
+        return {}
+
+    corr = numeric.corr().round(2)
+    cols = [str(c) for c in corr.columns]
+    idx = [str(i) for i in corr.index]
+
+    data = []
+    for i, row_name in enumerate(idx):
+        for j, col_name in enumerate(cols):
+            val = float(corr.iloc[i, j])
+            data.append([j, i, val])
+
+    return {
+        "title": {
+            "text": title,
+            "left": "center",
+            "textStyle": {"fontSize": 16, "color": "#94a3b8", "fontWeight": "500"},
+        },
+        "tooltip": {
+            "trigger": "item",
+            "formatter": "{b} vs {c}<br/>Correlation: {d}",
+        },
+        "xAxis": {
+            "type": "category",
+            "data": cols,
+            "axisLabel": {"rotate": 45, "color": "#94a3b8", "fontSize": 11},
+            "axisTick": {"show": False},
+            "axisLine": {"show": False},
+        },
+        "yAxis": {
+            "type": "category",
+            "data": idx,
+            "axisLabel": {"color": "#94a3b8", "fontSize": 11},
+            "axisTick": {"show": False},
+            "axisLine": {"show": False},
+        },
+        "visualMap": {
+            "min": -1,
+            "max": 1,
+            "calculable": True,
+            "orient": "horizontal",
+            "left": "center",
+            "bottom": "5%",
+            "inRange": {
+                "color": ["#ef4444", "#f8fafc", "#16a34a"],
+            },
+            "controller": {"inRange": {"color": "#cbd5e1"}},
+            "itemWidth": 20,
+            "itemHeight": 140,
+        },
+        "grid": {"left": "10%", "right": "10%", "bottom": "20%", "top": "15%"},
+        "series": [
+            {
+                "name": "Correlation",
+                "type": "heatmap",
+                "data": data,
+                "radius": 8,
+                "label": {
+                    "show": True,
+                    "formatter": "{c}",
+                    "color": "#0f172a",
+                    "fontWeight": "600",
+                },
+                "itemStyle": {"borderColor": "#0f172a", "borderWidth": 2},
+            }
+        ],
+    }
+
+
+def build_treemap_option(
+    df: pd.DataFrame,
+    category_col: str,
+    metric_col: str,
+    title: str,
+) -> dict[str, Any]:
+    """Build a premium treemap showing hierarchical metric distribution."""
+    if df.empty:
+        return {}
+    work = df.copy().sort_values(metric_col, ascending=False).head(20)
+    cats = [str(v) for v in work[category_col]]
+    vals = [round(float(v), 2) if pd.notna(v) else 0.0 for v in work[metric_col]]
+
+    data = []
+    for i, (c, v) in enumerate(zip(cats, vals)):
+        data.append({
+            "name": f"{c} ({v:,.2f})",
+            "value": v,
+            "itemStyle": {"color": PREMIUM_COLORS[i % len(PREMIUM_COLORS)]},
+        })
+
+    return {
+        "title": {
+            "text": title,
+            "left": "center",
+            "textStyle": {"fontSize": 16, "color": "#94a3b8", "fontWeight": "500"},
+        },
+        "tooltip": {
+            "trigger": "item",
+            "formatter": "{b}<br/>Value: {c}",
+        },
+        "series": [
+            {
+                "name": metric_col,
+                "type": "treemap",
+                "visibleMin": 5,
+                "label": {
+                    "show": True,
+                    "formatter": "{b}",
+                    "color": "#ffffff",
+                    "fontSize": 12,
+                    "fontWeight": "600",
+                },
+                "upperLabel": {
+                    "show": True,
+                    "height": 30,
+                },
+                "itemStyle": {
+                    "borderColor": "#0f172a",
+                    "borderWidth": 2,
+                    "gapWidth": 2,
+                },
+                "levels": [],
+                "data": data,
+            }
+        ],
+    }
+
+
+def build_funnel_option(
+    df: pd.DataFrame,
+    category_col: str,
+    metric_col: str,
+    title: str,
+) -> dict[str, Any]:
+    """Build a premium funnel chart for conversion / pipeline analysis."""
+    if df.empty:
+        return {}
+    work = df.copy().sort_values(metric_col, ascending=False).head(10)
+    cats = [str(v) for v in work[category_col]]
+    vals = [round(float(v), 2) if pd.notna(v) else 0.0 for v in work[metric_col]]
+
+    return {
+        "title": {
+            "text": title,
+            "left": "center",
+            "textStyle": {"fontSize": 16, "color": "#94a3b8", "fontWeight": "500"},
+        },
+        "tooltip": {
+            "trigger": "item",
+            "formatter": "{b}<br/>Value: {c}",
+        },
+        "series": [
+            {
+                "name": metric_col,
+                "type": "funnel",
+                "left": "10%",
+                "top": 60,
+                "bottom": 60,
+                "width": "80%",
+                "min": 0,
+                "max": max(vals) if vals else 1,
+                "sort": "descending",
+                "gap": 4,
+                "label": {
+                    "show": True,
+                    "position": "inside",
+                    "formatter": "{b}\n{c}",
+                    "color": "#ffffff",
+                    "fontWeight": "600",
+                    "fontSize": 12,
+                },
+                "itemStyle": {
+                    "borderColor": "#0f172a",
+                    "borderWidth": 2,
+                    "borderRadius": 4,
+                    "opacity": 0.95,
+                },
+                "color": PREMIUM_COLORS,
+                "data": [
+                    {"value": v, "name": c}
+                    for c, v in zip(cats, vals)
+                ],
+            }
+        ],
+    }
+
+
+def build_scatter_option(
+    df: pd.DataFrame,
+    x_col: str,
+    y_col: str,
+    title: str,
+    color_col: str | None = None,
+) -> dict[str, Any]:
+    """Build a premium scatter plot for correlation analysis."""
+    if df.empty:
+        return {}
+    work = df.copy()
+    x_vals = work[x_col].tolist()
+    y_vals = work[y_col].tolist()
+
+    data = []
+    for i in range(len(work)):
+        item = {
+            "value": [x_vals[i], y_vals[i]],
+            "itemStyle": {"color": PREMIUM_COLORS[i % len(PREMIUM_COLORS)]},
+        }
+        if color_col and color_col in work.columns:
+            item["name"] = str(work[color_col].iloc[i])
+        data.append(item)
+
+    return {
+        "title": {
+            "text": title,
+            "left": "left",
+            "textStyle": {"fontSize": 16, "color": "#94a3b8", "fontWeight": "500"},
+        },
+        "tooltip": {
+            "trigger": "item",
+            "formatter": "{a}<br/>{b}: [{c[0]}, {c[1]}]",
+        },
+        "xAxis": {
+            "type": "value",
+            "name": x_col.replace("_", " ").title(),
+            "nameLocation": "middle",
+            "nameGap": 30,
+            "nameTextStyle": {"color": "#94a3b8", "fontSize": 12},
+            "axisLine": {"lineStyle": {"color": "#334155"}},
+            "axisLabel": {"color": "#94a3b8", "fontSize": 11},
+            "splitLine": {"lineStyle": {"color": "#1e293b", "type": "dashed"}},
+        },
+        "yAxis": {
+            "type": "value",
+            "name": y_col.replace("_", " ").title(),
+            "nameLocation": "middle",
+            "nameGap": 40,
+            "nameTextStyle": {"color": "#94a3b8", "fontSize": 12},
+            "axisLine": {"lineStyle": {"color": "#334155"}},
+            "axisLabel": {"color": "#94a3b8", "fontSize": 11},
+            "splitLine": {"lineStyle": {"color": "#1e293b", "type": "dashed"}},
+        },
+        "grid": {"left": "12%", "right": "6%", "bottom": "14%", "top": "14%", "containLabel": True},
+        "series": [
+            {
+                "name": title,
+                "type": "scatter",
+                "data": data,
+                "symbolSize": 10,
+                "emphasis": {
+                    "scale": True,
+                    "itemStyle": {"shadowBlur": 10, "shadowColor": "rgba(129, 140, 248, 0.5)"},
+                },
+            }
+        ],
+    }
+
+
+def build_radial_bar_option(
+    metrics: list[tuple[str, float, str]],
+    title: str = "KPI Health Radial Bars",
+) -> dict[str, Any]:
+    """Build radial bar (circular progress) charts for multiple KPIs."""
+    if not metrics:
+        return {}
+
+    series = []
+    step = 360 / max(len(metrics), 1)
+    for i, (label, value, color) in enumerate(metrics):
+        pct = max(0, min(100, value))
+        series.append({
+            "name": label,
+            "type": "gauge",
+            "radius": f"{70 - i * 18}%",
+            "center": ["50%", "50%"],
+            "startAngle": 180,
+            "endAngle": 0,
+            "min": 0,
+            "max": 100,
+            "splitNumber": 4,
+            "axisLine": {
+                "lineStyle": {
+                    "width": 14,
+                    "color": [
+                        [pct / 100, color],
+                        [1, "#1e293b"],
+                    ],
+                }
+            },
+            "axisTick": {"show": False},
+            "splitLine": {"show": False},
+            "axisLabel": {"show": False},
+            "pointer": {"show": False},
+            "title": {
+                "show": True,
+                "offsetCenter": [0, f"{-60 + i * 22}%"],
+                "textStyle": {"fontSize": 13, "color": "#94a3b8", "fontWeight": "600"},
+            },
+            "detail": {
+                "show": True,
+                "offsetCenter": [0, f"{-42 + i * 22}%"],
+                "valueAnimation": True,
+                "fontSize": 16,
+                "fontWeight": "700",
+                "color": color,
+                "formatter": "{value}%",
+            },
+            "data": [{"value": pct, "name": label}],
+        })
+
+    return {
+        "title": {
+            "text": title,
+            "left": "center",
+            "textStyle": {"fontSize": 16, "color": "#94a3b8", "fontWeight": "500"},
+        },
+        "tooltip": {"trigger": "item"},
+        "series": series,
+    }
+
+
+def build_comparison_bar_option(
+    df: pd.DataFrame,
+    category_col: str,
+    actual_col: str,
+    target_col: str,
+    title: str,
+) -> dict[str, Any]:
+    """Build a grouped bar chart comparing actual vs target values."""
+    if df.empty:
+        return {}
+    work = df.copy().sort_values(actual_col, ascending=False).head(12)
+    cats = [str(v) for v in work[category_col]]
+    actual_vals = [round(float(v), 2) if pd.notna(v) else 0.0 for v in work[actual_col]]
+    target_vals = [round(float(v), 2) if pd.notna(v) else 0.0 for v in work[target_col]]
+
+    return {
+        "title": {
+            "text": title,
+            "left": "left",
+            "textStyle": {"fontSize": 16, "color": "#94a3b8", "fontWeight": "500"},
+        },
+        "tooltip": {"trigger": "axis", "confine": True},
+        "legend": {
+            "data": ["Actual", "Target"],
+            "top": 10,
+            "textStyle": {"color": "#94a3b8", "fontSize": 12},
+        },
+        "grid": {"left": "5%", "right": "4%", "bottom": "14%", "containLabel": True},
+        "xAxis": {
+            "type": "category",
+            "data": cats,
+            "axisLabel": {"rotate": 45, "color": "#94a3b8", "fontSize": 11},
+            "axisLine": {"lineStyle": {"color": "#334155"}},
+        },
+        "yAxis": {
+            "type": "value",
+            "axisLine": {"lineStyle": {"color": "#334155"}},
+            "axisLabel": {"color": "#94a3b8", "fontSize": 11},
+            "splitLine": {"lineStyle": {"color": "#1e293b", "type": "dashed"}},
+        },
+        "series": [
+            {
+                "name": "Actual",
+                "type": "bar",
+                "data": actual_vals,
+                "itemStyle": {"color": "#818cf8", "borderRadius": [4, 4, 0, 0]},
+                "barWidth": "35%",
+            },
+            {
+                "name": "Target",
+                "type": "bar",
+                "data": target_vals,
+                "itemStyle": {"color": "#c4b5fd", "borderRadius": [4, 4, 0, 0]},
+                "barWidth": "35%",
+            },
+        ],
+    }
+
+
+def build_sparkline_option(
+    values: list[float],
+    title: str = "Trend",
+) -> dict[str, Any]:
+    """Build a minimal sparkline for KPI cards / small multiples."""
+    if not values:
+        return {}
+    return {
+        "title": {"show": False},
+        "tooltip": {"show": False},
+        "xAxis": {"show": False},
+        "yAxis": {"show": False},
+        "grid": {"left": 0, "right": 0, "top": 0, "bottom": 0},
+        "series": [
+            {
+                "type": "line",
+                "data": values,
+                "showSymbol": False,
+                "smooth": True,
+                "lineStyle": {"width": 2, "color": "#818cf8"},
+                "areaStyle": {"color": "rgba(129, 140, 248, 0.15)"},
+            }
+        ],
+    }
