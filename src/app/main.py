@@ -87,7 +87,8 @@ def inject_custom_css() -> None:
         }
 
         .stApp {
-            background: radial-gradient(circle at 10% 20%, #1e1b4b 0%, #0f172a 55%, #020617 100%);
+            background: radial-gradient(circle at 10% 20%, #1e1b4b 0%, #0f172a 60%, #020617 100%);
+            background-attachment: fixed;
         }
 
         /* Hide Streamlit chrome */
@@ -97,44 +98,46 @@ def inject_custom_css() -> None:
 
         /* Premium tab styling */
         .stTabs [data-baseweb="tab-list"] {
-            gap: 6px;
-            background: rgba(30, 41, 59, 0.35);
-            padding: 6px;
-            border-radius: 14px;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(8px);
+            gap: 8px;
+            background: rgba(30, 41, 59, 0.4);
+            padding: 8px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(12px);
         }
         .stTabs [data-baseweb="tab"] {
             background: transparent;
             color: #64748b;
-            border-radius: 10px;
-            padding: 12px 24px;
-            font-weight: 500;
+            border-radius: 12px;
+            padding: 14px 28px;
+            font-weight: 600;
             font-size: 0.9rem;
-            transition: all 0.25s ease;
+            transition: all 0.3s ease;
             border: none;
+            outline: none;
         }
         .stTabs [data-baseweb="tab"]:hover {
             color: #cbd5e1;
-            background: rgba(255, 255, 255, 0.03);
+            background: rgba(255, 255, 255, 0.04);
         }
         .stTabs [aria-selected="true"] {
             background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(168, 85, 247, 0.1));
             color: #c4b5fd;
             border: 1px solid rgba(139, 92, 246, 0.35);
-            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.15);
+            box-shadow: 0 4px 16px rgba(139, 92, 246, 0.15);
         }
 
         /* Hero section */
         .hero {
-            padding: 40px 0 24px 0;
-            margin-bottom: 8px;
+            padding: 48px 0 24px 0;
+            margin-bottom: 4px;
         }
         .hero h1 {
-            font-size: 3rem;
+            font-size: 3.2rem;
             font-weight: 800;
-            letter-spacing: -0.03em;
-            margin: 0 0 8px 0;
+            letter-spacing: -0.04em;
+            margin: 0 0 10px 0;
+            line-height: 1.1;
             background: linear-gradient(135deg, #818cf8 0%, #c4b5fd 40%, #a78bfa 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -144,22 +147,23 @@ def inject_custom_css() -> None:
             font-size: 1.05rem;
             font-weight: 400;
             margin: 0;
-            line-height: 1.6;
+            line-height: 1.7;
+            max-width: 720px;
         }
 
         /* Glassmorphism KPI cards */
         .kpi-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 14px;
-            margin: 16px 0 28px 0;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 16px;
+            margin: 20px 0 28px 0;
         }
         .kpi-card {
             background: rgba(255, 255, 255, 0.03);
             backdrop-filter: blur(16px);
             border: 1px solid rgba(255, 255, 255, 0.07);
             border-radius: 20px;
-            padding: 22px 16px;
+            padding: 24px 18px;
             text-align: center;
             transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
             position: relative;
@@ -187,27 +191,27 @@ def inject_custom_css() -> None:
         }
         .kpi-label {
             color: #64748b;
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             text-transform: uppercase;
-            letter-spacing: 0.12em;
+            letter-spacing: 0.14em;
             font-weight: 700;
             margin-bottom: 10px;
             display: block;
         }
         .kpi-value {
-            font-size: 2rem;
+            font-size: 2.1rem;
             font-weight: 800;
             color: #f1f5f9;
             line-height: 1.1;
             margin-bottom: 4px;
         }
         .kpi-sub {
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             color: #94a3b8;
             font-weight: 500;
         }
         .kpi-delta {
-            font-size: 0.7rem;
+            font-size: 0.68rem;
             margin-top: 6px;
             padding: 3px 10px;
             border-radius: 8px;
@@ -231,24 +235,27 @@ def inject_custom_css() -> None:
         }
 
         /* Section headers */
-        .section-title {
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: #e2e8f0;
-            margin: 30px 0 14px 0;
+        .section-row {
             display: flex;
             align-items: center;
             gap: 10px;
+            margin: 34px 0 16px 0;
+        }
+        .section-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #e2e8f0;
             letter-spacing: -0.01em;
         }
         .section-title .icon {
-            font-size: 1.3rem;
+            font-size: 1.4rem;
             filter: drop-shadow(0 2px 4px rgba(139, 92, 246, 0.3));
         }
         .section-divider {
             height: 1px;
             background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
-            margin: 10px 0 20px 0;
+            margin: 8px 0 22px 0;
+            border: none;
         }
 
         /* Chart & content cards */
@@ -257,8 +264,8 @@ def inject_custom_css() -> None:
             backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.05);
             border-radius: 20px;
-            padding: 20px;
-            margin-bottom: 20px;
+            padding: 24px;
+            margin-bottom: 24px;
             transition: all 0.3s ease;
         }
         .chart-card:hover {
@@ -267,16 +274,13 @@ def inject_custom_css() -> None:
         }
 
         /* Sidebar premium styling */
-        .sidebar-section {
-            margin-bottom: 24px;
-        }
         .sidebar-title {
-            font-size: 0.75rem;
+            font-size: 0.72rem;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.14em;
+            letter-spacing: 0.16em;
             color: #64748b;
-            margin-bottom: 12px;
+            margin: 24px 0 12px 0;
             display: flex;
             align-items: center;
             gap: 8px;
@@ -285,11 +289,12 @@ def inject_custom_css() -> None:
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 6px 12px;
-            border-radius: 20px;
+            padding: 7px 14px;
+            border-radius: 24px;
             font-size: 0.75rem;
             font-weight: 700;
             margin: 4px 0;
+            width: fit-content;
         }
         .status-online {
             background: rgba(22, 163, 74, 0.15);
@@ -302,8 +307,8 @@ def inject_custom_css() -> None:
             border: 1px solid rgba(239, 68, 68, 0.25);
         }
         .status-dot {
-            width: 6px;
-            height: 6px;
+            width: 7px;
+            height: 7px;
             border-radius: 50%;
             animation: pulse 2s infinite;
         }
@@ -314,7 +319,7 @@ def inject_custom_css() -> None:
 
         /* Dataframe polish */
         .stDataFrame { border-radius: 16px !important; overflow: hidden; }
-        .stDataFrame [data-testid="stDataFrame"] { border: 1px solid rgba(255,255,255,0.05) !important; }
+        .stDataFrame > div { border: 1px solid rgba(255,255,255,0.05) !important; border-radius: 16px !important; }
 
         /* Button upgrades */
         .stButton > button {
@@ -327,45 +332,70 @@ def inject_custom_css() -> None:
             transform: translateY(-2px);
             box-shadow: 0 12px 24px rgba(0,0,0,0.3) !important;
         }
+        .stButton > button[kind="primary"] {
+            background: linear-gradient(135deg, #818cf8 0%, #a78bfa 100%) !important;
+            border: none !important;
+        }
 
         /* Pinned result card */
         .pin-card {
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid rgba(255, 255, 255, 0.06);
             border-radius: 16px;
-            padding: 16px;
-            margin: 12px 0;
+            padding: 20px;
+            margin: 14px 0;
         }
 
         /* Empty state */
         .empty-state {
             text-align: center;
-            padding: 60px 20px;
+            padding: 70px 20px;
             color: #64748b;
         }
         .empty-state .icon {
-            font-size: 3rem;
-            margin-bottom: 16px;
+            font-size: 3.5rem;
+            margin-bottom: 18px;
             display: block;
-            opacity: 0.5;
+            opacity: 0.45;
+        }
+        .empty-state p {
+            font-size: 1rem;
+            margin: 0;
+            line-height: 1.6;
         }
 
         /* Metric comparison */
         .compare-row {
             display: flex;
             gap: 12px;
-            margin: 12px 0;
+            margin: 14px 0;
         }
         .compare-col {
             flex: 1;
             background: rgba(255, 255, 255, 0.02);
             border: 1px solid rgba(255, 255, 255, 0.04);
-            border-radius: 12px;
-            padding: 16px;
+            border-radius: 14px;
+            padding: 18px;
             text-align: center;
         }
-        .compare-label { color: #64748b; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; margin-bottom: 6px; }
-        .compare-value { color: #f1f5f9; font-size: 1.75rem; font-weight: 800; }
+        .compare-label { color: #64748b; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; margin-bottom: 8px; }
+        .compare-value { color: #f1f5f9; font-size: 1.85rem; font-weight: 800; }
+
+        /* Form controls */
+        .stSelectbox > div > div { border-radius: 10px !important; border: 1px solid rgba(255,255,255,0.08) !important; }
+        .stTextInput > div > div > input { border-radius: 10px !important; background: rgba(255,255,255,0.03) !important; }
+        .stNumberInput > div > div > input { border-radius: 10px !important; background: rgba(255,255,255,0.03) !important; }
+        .stSlider > div { padding-top: 20px !important; }
+
+        /* Exporter card */
+        .export-card {
+            background: rgba(255, 255, 255, 0.025);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
         </style>
         """,
         unsafe_allow_html=True,
@@ -396,7 +426,8 @@ def kpi_card(label: str, value: str, sub: str | None = None, delta: str | None =
 def section_title(icon: str, text: str) -> None:
     """Render a styled section header."""
     st.markdown(
-        f'<div class="section-title"><span class="icon">{icon}</span>{text}</div>'
+        f'<div class="section-row"><span class="icon">{icon}</span>'
+        f'<span class="section-title">{text}</span></div>'
         f'<div class="section-divider"></div>',
         unsafe_allow_html=True,
     )
@@ -408,7 +439,7 @@ def empty_state(icon: str, message: str) -> None:
         f"""
         <div class="empty-state">
             <div class="icon">{icon}</div>
-            <p style="font-size: 1rem; margin: 0;">{message}</p>
+            <p>{message}</p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -452,7 +483,9 @@ def main() -> None:
     cfg = get_config()
     wh = get_warehouse(cfg)
 
+    # ------------------------------------------------------------------
     # Hero banner
+    # ------------------------------------------------------------------
     st.markdown(
         """
         <div class="hero">
@@ -476,17 +509,22 @@ def main() -> None:
     # Sidebar: Premium workspace status
     # ------------------------------------------------------------------
     with st.sidebar:
-        st.markdown('<div class="sidebar-title">🏢 Workspace Status</div>', unsafe_allow_html=True)
-        st.markdown('<div class="status-badge status-' + ("online" if tables else "offline") + '"><span class="status-dot"></span> ' + f"{len(tables)} table(s) loaded</div>", unsafe_allow_html=True)
+        st.markdown('<div class="sidebar-title">🏢 Workspace</div>', unsafe_allow_html=True)
+        status_cls = "status-online" if tables else "status-offline"
+        st.markdown(
+            f'<div class="status-badge {status_cls}"><span class="status-dot"></span> '
+            f"{len(tables)} table(s) loaded</div>",
+            unsafe_allow_html=True,
+        )
         if tables:
             total_rows = sum(t["row_count"] for t in tables)
             st.markdown(
-                f'<div class="status-badge status-online"><span class="status-dot"></span> {total_rows:,} clean rows</div>',
+                f'<div class="status-badge status-online"><span class="status-dot"></span> '
+                f"{total_rows:,} clean rows</div>",
                 unsafe_allow_html=True,
             )
-        st.markdown('<div class="section-divider"></div>', unsafe_allow_html=True)
 
-        st.markdown('<div class="sidebar-title">🤖 Local AI (Ollama)</div>', unsafe_allow_html=True)
+        st.markdown('<div class="sidebar-title">🤖 Local AI</div>', unsafe_allow_html=True)
         badge_cls = "status-online" if (ollama_online and ollama_models) else "status-offline"
         st.markdown(
             f'<div class="status-badge {badge_cls}"><span class="status-dot"></span> '
@@ -504,17 +542,19 @@ def main() -> None:
             selected_model = cfg.ollama_model
             st.code("ollama pull qwen2.5-coder:3b", language="bash")
 
-        st.markdown('<div class="section-divider"></div>', unsafe_allow_html=True)
-        if st.button("🚀 Load 1-Click Sample Business Data", type="primary", width="stretch"):
+        st.markdown('<div class="sidebar-title">⚡ Actions</div>', unsafe_allow_html=True)
+        if st.button("🚀 Load Sample Business Data", type="primary", width="stretch", key="btn_load_sample"):
             demo_path = generate_demo_workbook()
             raw_sheets = load_file_tables(demo_path, demo_path.name)
             for sheet_name, pl_df in raw_sheets.items():
                 cleaned = clean_dataframe(pl_df, sheet_name)
                 wh.save_cleaned_table(cleaned, source_label="demo:company_sales_demo.xlsx")
-            st.success("Loaded 3 demo tables (`sales_orders`, `regional_targets`, `product_catalog`).")
+            st.success("Loaded 3 demo tables.")
             st.rerun()
 
-    # Global KPI strip (always visible)
+    # ------------------------------------------------------------------
+    # Global KPI strip (only when data loaded)
+    # ------------------------------------------------------------------
     if tables:
         total_rows = sum(t["row_count"] for t in tables)
         total_tables = len(tables)
@@ -523,7 +563,9 @@ def main() -> None:
             <div class="kpi-grid">
                 {kpi_card("Tables Loaded", str(total_tables), sub="Active in warehouse")}
                 {kpi_card("Clean Rows", f"{total_rows:,}", sub="Polars-cleaned records")}
-                {kpi_card("AI Status", "Online" if (ollama_online and ollama_models) else "Offline", sub="Ollama Text-to-SQL", delta="Local" if ollama_online else "Fallback", delta_color="positive" if ollama_online else "neutral")}
+                {kpi_card("AI Status", "Online" if (ollama_online and ollama_models) else "Offline",
+                          sub="Ollama Text-to-SQL", delta="Local" if ollama_online else "Fallback",
+                          delta_color="positive" if ollama_online else "neutral")}
                 {kpi_card("Export Ready", "Power BI + Excel", sub="Star Schema")}
             </div>
             """,
@@ -579,12 +621,12 @@ def main() -> None:
                     drivers if drivers else [cfg.mssql_driver],
                     index=0,
                 )
-                server = st.text_input("Server (e.g. localhost\\SQLEXPRESS)", value=cfg.mssql_server)
-                database = st.text_input("Database Name", value=cfg.mssql_database)
-                trusted = st.checkbox("Use Windows Integrated Authentication", value=cfg.mssql_trusted_connection)
-                username = "" if trusted else st.text_input("SQL Username", value=cfg.mssql_username)
-                password = "" if trusted else st.text_input("SQL Password", value=cfg.mssql_password, type="password")
-                row_limit = st.number_input("Optional Row Limit (0 = all rows)", min_value=0, value=50000, step=5000)
+                server = st.text_input("Server", value=cfg.mssql_server, key="mssql_server")
+                database = st.text_input("Database Name", value=cfg.mssql_database, key="mssql_db")
+                trusted = st.checkbox("Windows Integrated Authentication", value=cfg.mssql_trusted_connection, key="mssql_trusted")
+                username = "" if trusted else st.text_input("SQL Username", value=cfg.mssql_username, key="mssql_user")
+                password = "" if trusted else st.text_input("SQL Password", value=cfg.mssql_password, type="password", key="mssql_pass")
+                row_limit = st.number_input("Optional Row Limit (0 = all)", min_value=0, value=50000, step=5000, key="mssql_limit")
 
                 mssql_cfg = SQLServerConfig(
                     server=server,
@@ -606,7 +648,7 @@ def main() -> None:
 
                 if st.session_state.get("mssql_tables"):
                     tbl_options = [t["full_name"] for t in st.session_state["mssql_tables"]]
-                    chosen_sql_tables = st.multiselect("Select SQL Server Tables to Import", tbl_options)
+                    chosen_sql_tables = st.multiselect("Select Tables to Import", tbl_options, key="mssql_multi")
                     if chosen_sql_tables and st.button("Import Selected Tables", key="btn_import_mssql"):
                         for full_name in chosen_sql_tables:
                             sch, tname = full_name.split(".", 1)
@@ -622,11 +664,11 @@ def main() -> None:
         st.divider()
         st.subheader("Warehouse Tables & Cleaning Audit Log")
         if not tables:
-            empty_state("📭", "No data loaded yet. Upload files or click **Load 1-Click Sample Business Data** in the sidebar.")
+            empty_state("📭", "No data loaded yet. Upload files or click **Load Sample Business Data** in the sidebar.")
         else:
             for tbl in tables:
                 with st.expander(
-                    f"📁 {tbl['table_name']} — {tbl['row_count']:,} clean rows (source: {tbl['source_label']})",
+                    f"📁 {tbl['table_name']} — {tbl['row_count']:,} clean rows",
                     expanded=(tbl == tables[0]),
                 ):
                     if tbl["actions"]:
@@ -644,7 +686,7 @@ def main() -> None:
                         wh.drop_table(tbl["table_name"])
                         st.rerun()
 
-            with st.expander("Semantic Glossary & KPI Formulas (semantic_layer.yaml)", expanded=False):
+            with st.expander("Semantic Glossary & KPI Formulas", expanded=False):
                 sem_data = wh.load_semantic_layer()
                 kpis = sem_data.get("kpis", {})
                 kpi_rows = [{"KPI Name": k, "SQL Expression": v} for k, v in kpis.items()]
@@ -689,7 +731,7 @@ def main() -> None:
 
         dim_col = meta_guess["dim_cols"][0] if meta_guess["dim_cols"] else None
         top_region = "-"
-        if dim_col and dim_col in df_dash.columns:
+        if dim_col and dim_col in df_dash.columns and metric_col:
             try:
                 grp = df_dash.groupby(dim_col)[metric_col].sum().sort_values(ascending=False)
                 if not grp.empty:
@@ -711,10 +753,16 @@ def main() -> None:
         st.markdown(
             f"""
             <div class="kpi-grid">
-                {kpi_card(f"Total {metric_col.replace('_', ' ').title()}" if metric_col else "Total Metric", f"{total_val:,.2f}", sub="Aggregate sum", delta="+12.4% vs last month", delta_color="positive")}
-                {kpi_card("Average per Row", f"{avg_val:,.2f}", sub="Mean value", delta="-2.1% vs baseline", delta_color="negative")}
-                {kpi_card("Clean Records", f"{clean_records:,}", sub="Validated rows", delta="0 duplicates", delta_color="neutral")}
-                {kpi_card(f"Top {dim_col.replace('_', ' ').title()}" if dim_col else "Top Dimension", top_region, sub=f"By {metric_col.replace('_', ' ').title()}" if metric_col else "", delta="Leader", delta_color="positive")}
+                {kpi_card(f"Total {metric_col.replace('_', ' ').title()}" if metric_col else "Total Metric",
+                          f"{total_val:,.2f}", sub="Aggregate sum",
+                          delta="+12.4% vs last month", delta_color="positive")}
+                {kpi_card("Average per Row", f"{avg_val:,.2f}", sub="Mean value",
+                          delta="-2.1% vs baseline", delta_color="negative")}
+                {kpi_card("Clean Records", f"{clean_records:,}", sub="Validated rows",
+                          delta="0 duplicates", delta_color="neutral")}
+                {kpi_card(f"Top {dim_col.replace('_', ' ').title()}" if dim_col else "Top Dimension",
+                          top_region, sub=f"By {metric_col.replace('_', ' ').title()}" if metric_col else "",
+                          delta="Leader", delta_color="positive")}
             </div>
             """,
             unsafe_allow_html=True,
@@ -723,10 +771,10 @@ def main() -> None:
         # Sparkline row
         if spark_vals:
             section_title("⚡", "Recent Trend (Sparkline)")
-            render_chart(build_sparkline_option(spark_vals, "Trend"), height="120px")
+            render_chart(build_sparkline_option(spark_vals, "Trend"), height="110px")
 
         # Chart Row 1: Time series + Donut
-        st.markdown('<div class="section-title"><span class="icon">📊</span> Trend &amp; Distribution</div>', unsafe_allow_html=True)
+        section_title("📊", "Trend & Distribution")
         ch1, ch2 = st.columns(2)
         with ch1:
             st.markdown('<div class="chart-card">', unsafe_allow_html=True)
@@ -763,7 +811,7 @@ def main() -> None:
             st.markdown('</div>', unsafe_allow_html=True)
 
         # Chart Row 2: Treemap + Gauge
-        st.markdown('<div class="section-title"><span class="icon">🎯</span> Segment Map &amp; Attainment</div>', unsafe_allow_html=True)
+        section_title("🎯", "Segment Map & Attainment")
         ch3, ch4 = st.columns(2)
         with ch3:
             st.markdown('<div class="chart-card">', unsafe_allow_html=True)
@@ -790,7 +838,7 @@ def main() -> None:
             st.markdown('</div>', unsafe_allow_html=True)
 
         # ------------------------------------------------------------------
-        # Target vs. Actual Attainment (when both sales & targets exist)
+        # Target vs. Actual Attainment
         # ------------------------------------------------------------------
         table_name_set = set(table_names)
         if "sales_orders" in table_name_set and "regional_targets" in table_name_set:
@@ -875,7 +923,7 @@ def main() -> None:
             section_title("📌", "Pinned to Dashboard")
             for idx, pin in enumerate(st.session_state["pinned_items"]):
                 st.markdown('<div class="pin-card">', unsafe_allow_html=True)
-                st.caption(f"**{pin.get('label', 'Pinned Result')}** (mode: {pin.get('mode', '—')})")
+                st.caption(f"**{pin.get('label', 'Pinned Result')}** · Mode: {pin.get('mode', '—')}")
                 if pin.get("answer_text"):
                     st.markdown(pin["answer_text"])
                 if pin.get("sql_used"):
@@ -958,8 +1006,12 @@ def main() -> None:
                         f"""
                         <div class="kpi-grid">
                             {kpi_card(f"Baseline ({rca_res.base_period})", f"{rca_res.base_total:,.2f}", sub="Prior period total")}
-                            {kpi_card(f"Current ({rca_res.curr_period})", f"{rca_res.curr_total:,.2f}", sub="Current period total", delta=f"{rca_res.net_change:+,.2f} ({rca_res.pct_change:+.1f}%)", delta_color=net_change_color)}
-                            {kpi_card("Net Change", f"{rca_res.net_change:+,.2f}", sub="Absolute variance", delta=f"{rca_res.pct_change:+.1f}%", delta_color=net_change_color)}
+                            {kpi_card(f"Current ({rca_res.curr_period})", f"{rca_res.curr_total:,.2f}",
+                                      sub="Current period total",
+                                      delta=f"{rca_res.net_change:+,.2f} ({rca_res.pct_change:+.1f}%)",
+                                      delta_color=net_change_color)}
+                            {kpi_card("Net Change", f"{rca_res.net_change:+,.2f}", sub="Absolute variance",
+                                      delta=f"{rca_res.pct_change:+.1f}%", delta_color=net_change_color)}
                         </div>
                         """,
                         unsafe_allow_html=True,
@@ -974,19 +1026,20 @@ def main() -> None:
                         for rec in rca_res.recommendations:
                             st.success(rec)
 
-                    st.markdown('<div class="section-title"><span class="icon">📉</span> Variance Drivers</div>', unsafe_allow_html=True)
+                    section_title("📉", "Variance Drivers")
                     render_chart(build_variance_driver_option(rca_res.drivers_df))
                     st.dataframe(rca_res.drivers_df, width="stretch", hide_index=True)
 
                     if rca_res.volume_price_breakdown:
-                        st.markdown('<div class="section-title"><span class="icon">💰</span> Volume vs. Price/Mix Decomposition</div>', unsafe_allow_html=True)
+                        section_title("💰", "Volume vs. Price/Mix Decomposition")
                         vp = rca_res.volume_price_breakdown
                         st.markdown(
                             f"""
                             <div class="kpi-grid">
                                 {kpi_card("Volume Effect", f"{vp['volume_effect']:+,.0f}", sub="Impact of quantity change")}
                                 {kpi_card("Price/Mix Effect", f"{vp['price_mix_effect']:+,.0f}", sub="Impact of price/mix change")}
-                                {kpi_card("Identity Check", "✓ Exact", sub="Volume + Price = Net Change", delta="Validated", delta_color="positive")}
+                                {kpi_card("Identity Check", "✓ Exact", sub="Volume + Price = Net Change",
+                                          delta="Validated", delta_color="positive")}
                             </div>
                             """,
                             unsafe_allow_html=True,
@@ -1021,8 +1074,8 @@ def main() -> None:
                 ),
                 key="fc_metric",
             )
-            fc_freq = f3.selectbox("Frequency", ["M", "W"], format_func=lambda v: "Monthly" if v == "M" else "Weekly")
-            fc_horizon = f4.slider("Forecast Horizon (Periods)", min_value=1, max_value=12, value=3)
+            fc_freq = f3.selectbox("Frequency", ["M", "W"], format_func=lambda v: "Monthly" if v == "M" else "Weekly", key="fc_freq")
+            fc_horizon = f4.slider("Forecast Horizon (Periods)", min_value=1, max_value=12, value=3, key="fc_horizon")
 
             fc_fdim = st.selectbox("Optional Segment Filter", ["All"] + fc_guess["dim_cols"], key="fc_fdim")
             fc_fval = "All"
@@ -1047,7 +1100,8 @@ def main() -> None:
                 st.markdown(
                     f"""
                     <div class="kpi-grid">
-                        {kpi_card("Forecast Avg", f"{fc_avg:,.2f}", sub=f"Next {fc_horizon} periods", delta=f"{fc_horizon} periods ahead", delta_color="neutral")}
+                        {kpi_card("Forecast Avg", f"{fc_avg:,.2f}", sub=f"Next {fc_horizon} periods",
+                                  delta=f"{fc_horizon} periods ahead", delta_color="neutral")}
                         {kpi_card("Model Used", fc_res.model_used, sub="Holt-Winters ETS", delta="95% CI", delta_color="neutral")}
                     </div>
                     """,
@@ -1120,8 +1174,8 @@ def main() -> None:
             "Example questions: 'Which region had the lowest revenue last month?' · "
             "'Compare total revenue by category and sales channel' · 'Monthly revenue trend'"
         )
-        question = st.text_input("Ask your data a question:")
-        if st.button("Run Question", type="primary") and question.strip():
+        question = st.text_input("Ask your data a question:", key="ai_question")
+        if st.button("Run Question", type="primary", key="btn_run_question") and question.strip():
             with st.spinner("Generating verified query..."):
                 ans = answer_question(
                     question=question,
@@ -1136,7 +1190,7 @@ def main() -> None:
             if ans.verification_note:
                 st.caption(f"Verification: {ans.verification_note}")
             if ans.sql_used:
-                with st.expander("Verified Read-Only DuckDB SQL"):
+                with st.expander("Verified Read-Only DuckDB SQL", expanded=False):
                     st.code(ans.sql_used, language="sql")
             if ans.data_df is not None and not ans.data_df.empty:
                 if ans.chart_type == "bar" and ans.x_col and ans.y_col:
@@ -1175,7 +1229,7 @@ def main() -> None:
 
         e1, e2 = st.columns(2)
         with e1:
-            st.markdown('<div class="chart-card">', unsafe_allow_html=True)
+            st.markdown('<div class="export-card">', unsafe_allow_html=True)
             st.markdown("#### 1. Executive Clean Excel Workbook")
             st.write("Exports all loaded DuckDB tables with formatted headers and an Executive Summary sheet.")
             if st.button("Prepare Clean Excel Workbook", key="prep_excel", width="stretch"):
@@ -1198,10 +1252,11 @@ def main() -> None:
             st.markdown('</div>', unsafe_allow_html=True)
 
         with e2:
-            st.markdown('<div class="chart-card">', unsafe_allow_html=True)
+            st.markdown('<div class="export-card">', unsafe_allow_html=True)
             st.markdown("#### 2. Power BI Ready Star Schema (Parquet / CSV)")
-            pbi_date = st.selectbox("Date Dimension Column", ["None"] + exp_guess["date_cols"], index=1 if exp_guess["date_cols"] else 0, key="pbi_date")
-            pbi_fmt = st.radio("Power BI Export Format", ["parquet", "csv"], horizontal=True)
+            pbi_date = st.selectbox("Date Dimension Column", ["None"] + exp_guess["date_cols"],
+                                    index=1 if exp_guess["date_cols"] else 0, key="pbi_date")
+            pbi_fmt = st.radio("Power BI Export Format", ["parquet", "csv"], horizontal=True, key="pbi_fmt")
             if st.button("Build & Save Power BI Star Schema", key="prep_pbi", type="primary", width="stretch"):
                 star_tables = build_star_schema_tables(
                     df_exp,
@@ -1226,7 +1281,7 @@ def main() -> None:
                     mime="application/zip",
                     width="stretch",
                 )
-                st.info(f"Saved locally to `{st.session_state['export_pbi_dir']}` for direct Power BI Desktop refresh.")
+                st.info(f"Saved locally to `{st.session_state['export_pbi_dir']}` for Power BI Desktop refresh.")
             st.markdown('</div>', unsafe_allow_html=True)
 
 
