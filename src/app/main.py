@@ -772,15 +772,14 @@ def main() -> None:
                             <li><strong>AI Copilot</strong> — Ask questions in plain English (Tab 5).</li>
                             <li><strong>Export</strong> — Download Power BI star schema or Excel reports (Tab 6).</li>
                         </ol>
-                        <div style="text-align: right; margin-top: 24px;">
-                            <button onclick="this.closest('.walkthrough-modal').remove();" style="background:#c5a059;color:#fff;border:none;padding:10px 20px;border-radius:8px;font-weight:600;cursor:pointer;">Got it!</button>
-                        </div>
                     </div>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
-        st.session_state["walkthrough_shown"] = True
+            if st.button("Got it! 🎉", key="walkthrough_got_it", width="stretch"):
+                st.session_state["walkthrough_shown"] = True
+                st.rerun()
 
     cfg = get_config()
     wh = get_warehouse(cfg)
