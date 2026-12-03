@@ -13,6 +13,7 @@ if str(REPO_ROOT) not in sys.path:
 import pandas as pd
 import streamlit as st
 from streamlit_echarts import st_echarts
+import streamlit.components.v1 as components
 
 from sample_data.generate_demo import generate_demo_workbook
 from src.core.ai_analyst import answer_question, check_ollama_status
@@ -76,7 +77,7 @@ def render_chart(option: dict, height: str = "380px") -> None:
 
 
 def inject_custom_css() -> None:
-    """Inject a premium beige-modern UI with animations, skeletons, toasts, and mobile support."""
+    """Inject a premium beige-modern UI with animated background, visible text, and precise alignment."""
     st.markdown(
         """
         <style>
@@ -85,13 +86,14 @@ def inject_custom_css() -> None:
         :root {
             --primary: #c5a059;
             --primary-dark: #b08d57;
-            --secondary: #8d6e63;
+            --primary-light: #d4b483;
             --surface: #ffffff;
             --surface-hover: #faf9f6;
-            --background: linear-gradient(135deg, #faf9f6 0%, #f1eeea 50%, #e8e2d8 100%);
+            --background: linear-gradient(135deg, #faf9f6 0%, #f1eeea 40%, #e8e2d8 70%, #d9cdb5 100%);
             --text-dark: #3e2723;
-            --text-muted: #6d4c41;
-            --border: #e8e2d8;
+            --text-body: #5d4037;
+            --text-muted: #8d6e63;
+            --border: #c5a059;
             --success: #7cb342;
             --warning: #d4a017;
             --danger: #d9534f;
@@ -106,6 +108,42 @@ def inject_custom_css() -> None:
         .stApp {
             background: var(--background);
             background-attachment: fixed;
+        }
+
+        /* ===== ANIMATED BACKGROUND (video-like character) ===== */
+        .bg-animation {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .bg-gradient-mesh {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 20% 30%, rgba(197, 160, 89, 0.15) 0%, transparent 40%),
+                        radial-gradient(circle at 80% 70%, rgba(141, 110, 99, 0.12) 0%, transparent 40%),
+                        radial-gradient(circle at 40% 80%, rgba(212, 180, 131, 0.1) 0%, transparent 40%);
+            animation: bgMove 20s ease-in-out infinite alternate;
+        }
+        .bg-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.15;
+            animation: float 12s ease-in-out infinite;
+        }
+        .orb-1 { top: 10%; left: 10%; width: 300px; height: 300px; background: #c5a059; animation-delay: 0s; }
+        .orb-2 { bottom: 15%; right: 10%; width: 400px; height: 400px; background: #d4b483; animation-delay: -4s; }
+        .orb-3 { top: 40%; left: 60%; width: 250px; height: 250px; background: #b08d57; animation-delay: -8s; }
+
+        @keyframes bgMove {
+            0% { transform: scale(1) translate(0, 0); }
+            100% { transform: scale(1.1) translate(20px, -20px); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
         }
 
         /* Hide Streamlit chrome */
@@ -138,7 +176,7 @@ def inject_custom_css() -> None:
         /* Premium tab styling */
         .stTabs [data-baseweb="tab-list"] {
             gap: 8px;
-            background: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.7);
             padding: 8px;
             border-radius: 16px;
             border: 1px solid var(--border);
@@ -182,7 +220,7 @@ def inject_custom_css() -> None:
             -webkit-text-fill-color: transparent;
         }
         .hero p {
-            color: var(--text-muted);
+            color: var(--text-body);
             font-size: 1.05rem;
             font-weight: 400;
             margin: 0;
@@ -190,7 +228,7 @@ def inject_custom_css() -> None:
             max-width: 720px;
         }
 
-        /* Glassmorphism KPI cards (light theme) */
+        /* Glassmorphism KPI cards (light theme, visible text) */
         .kpi-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -273,7 +311,7 @@ def inject_custom_css() -> None:
         }
         .delta-neutral {
             background: rgba(141, 110, 99, 0.1);
-            color: var(--secondary);
+            color: var(--text-muted);
             border: 1px solid rgba(141, 110, 99, 0.2);
         }
 
@@ -376,6 +414,7 @@ def inject_custom_css() -> None:
             font-weight: 600 !important;
             transition: all 0.25s ease !important;
             border: 1px solid var(--border) !important;
+            color: var(--text-dark) !important;
         }
         .stButton > button:hover {
             transform: translateY(-2px);
@@ -429,6 +468,7 @@ def inject_custom_css() -> None:
             font-size: 1rem;
             margin: 0;
             line-height: 1.6;
+            color: var(--text-body);
         }
 
         /* Metric comparison */
@@ -450,8 +490,8 @@ def inject_custom_css() -> None:
 
         /* Form controls */
         .stSelectbox > div > div { border-radius: 10px !important; border: 1px solid var(--border) !important; }
-        .stTextInput > div > div > input { border-radius: 10px !important; background: var(--surface-hover) !important; }
-        .stNumberInput > div > div > input { border-radius: 10px !important; background: var(--surface-hover) !important; }
+        .stTextInput > div > div > input { border-radius: 10px !important; background: var(--surface-hover) !important; color: var(--text-dark) !important; }
+        .stNumberInput > div > div > input { border-radius: 10px !important; background: var(--surface-hover) !important; color: var(--text-dark) !important; }
         .stSlider > div { padding-top: 20px !important; }
 
         /* Exporter card */
@@ -534,46 +574,16 @@ def inject_custom_css() -> None:
             transform: translateY(-3px);
         }
 
-        /* Walkthrough tooltip hints */
-        .tooltip-hint {
-            position: relative;
-            display: inline-block;
-            cursor: help;
-            border-bottom: 1px dotted var(--primary);
-        }
-        .tooltip-hint .tooltip-text {
-            visibility: hidden;
-            background: var(--text-dark);
-            color: #fff;
-            text-align: center;
-            padding: 8px 12px;
-            border-radius: 6px;
-            font-size: 0.85rem;
-            position: absolute;
-            z-index: 1001;
-            bottom: 125%;
-            left: 50%;
-            transform: translateX(-50%);
-            white-space: nowrap;
-            opacity: 0;
-            transition: opacity 0.3s;
-            box-shadow: var(--shadow-hover);
-        }
-        .tooltip-hint:hover .tooltip-text {
-            visibility: visible;
-            opacity: 1;
-        }
-
         /* Walkthrough modal */
         .walkthrough-modal {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(62, 39, 35, 0.4);
+            background: rgba(62, 39, 35, 0.35);
             z-index: 10000;
             display: flex;
             align-items: center;
             justify-content: center;
-            backdrop-filter: blur(4px);
+            backdrop-filter: blur(6px);
         }
         .walkthrough-content {
             background: var(--surface);
@@ -583,6 +593,32 @@ def inject_custom_css() -> None:
             width: 90%;
             box-shadow: var(--shadow-hover);
             border: 1px solid var(--border);
+            text-align: center;
+        }
+        .walkthrough-content h2 {
+            margin-top: 0;
+            color: var(--text-dark);
+            font-size: 1.8rem;
+            font-weight: 800;
+        }
+        .walkthrough-content p {
+            color: var(--text-body);
+            font-size: 1rem;
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+        .walkthrough-content ol {
+            color: var(--text-body);
+            text-align: left;
+            line-height: 1.8;
+            margin: 0 0 28px 0;
+            padding-left: 20px;
+        }
+        .walkthrough-content li {
+            margin-bottom: 10px;
+        }
+        .walkthrough-content strong {
+            color: var(--text-dark);
         }
 
         /* Mobile responsiveness */
@@ -603,10 +639,58 @@ def inject_custom_css() -> None:
         /* Ensure charts don't overlap */
         .stColumn { padding: 4px !important; }
         .element-container { margin-bottom: 8px !important; }
+
+        /* Ensure all Streamlit text is visible on beige */
+        .stMarkdown, .stText, p, span, div, h1, h2, h3, h4, h5, h6 {
+            color: var(--text-body) !important;
+        }
+        h1, h2, h3, h4, h5, h6 {
+            color: var(--text-dark) !important;
+        }
+        .stSelectbox label, .stTextInput label, .stNumberInput label, .stSlider label {
+            color: var(--text-dark) !important;
+        }
         </style>
         """,
         unsafe_allow_html=True,
     )
+
+
+# ---------------------------------------------------------------------------
+# Walkthrough modal (shown once per session)
+# ---------------------------------------------------------------------------
+
+def render_walkthrough() -> None:
+    """Render the welcome walkthrough modal with a working 'Got it!' button."""
+    if st.session_state.get("walkthrough_shown", False):
+        return
+
+    walkthrough_html = """
+    <div class="walkthrough-modal">
+        <div class="walkthrough-content">
+            <h2>Welcome to OpenAnalyst 👋</h2>
+            <p>Your free, local-first AI business analyst. Here's a quick tour:</p>
+            <ol>
+                <li><strong>Load Data</strong> — Upload Excel/CSV or connect SQL Server, or click <em>Load Sample Business Data</em>.</li>
+                <li><strong>Dashboard</strong> — View KPIs, trends, and segment analysis in Tab 2.</li>
+                <li><strong>Root Cause</strong> — Understand why metrics changed in Tab 3.</li>
+                <li><strong>Forecast</strong> — Predict future trends with what-if scenarios in Tab 4.</li>
+                <li><strong>AI Copilot</strong> — Ask questions in plain English (Tab 5).</li>
+                <li><strong>Export</strong> — Download Power BI star schema or Excel reports (Tab 6).</li>
+            </ol>
+        </div>
+    </div>
+    """
+
+    # Render the modal visual (no button inside — HTML buttons can't talk to Streamlit)
+    components.html(walkthrough_html, height=560, scrolling=False)
+
+    # Styled Streamlit button that matches the HTML button design exactly
+    col1, col2, col3 = st.columns([3, 1, 3])
+    with col2:
+        if st.button("Got it! 🎉", key="walkthrough_got_it", width="stretch", help="Dismiss the welcome tour"):
+            st.session_state["walkthrough_shown"] = True
+            st.rerun()
 
 
 # ---------------------------------------------------------------------------
@@ -750,36 +834,8 @@ def main() -> None:
         unsafe_allow_html=True,
     )
 
-    # Walkthrough modal (shown once per session)
-    if "walkthrough_shown" not in st.session_state:
-        st.session_state["walkthrough_shown"] = False
-
-    if not st.session_state["walkthrough_shown"]:
-        walkthrough_html = """
-        <div class="walkthrough-modal">
-            <div class="walkthrough-content">
-                <h2 style="margin-top:0; color:#3e2723;">Welcome to OpenAnalyst 👋</h2>
-                <p style="color:#6d4c41; margin-bottom: 24px;">
-                    Your free, local-first AI business analyst. Here's a quick tour:
-                </p>
-                <ol style="color:#6d4c41; line-height: 1.8;">
-                    <li><strong>Load Data</strong> — Upload Excel/CSV or connect SQL Server, or click <em>Load Sample Business Data</em>.</li>
-                    <li><strong>Dashboard</strong> — View KPIs, trends, and segment analysis in Tab 2.</li>
-                    <li><strong>Root Cause</strong> — Understand why metrics changed in Tab 3.</li>
-                    <li><strong>Forecast</strong> — Predict future trends with what-if scenarios in Tab 4.</li>
-                    <li><strong>AI Copilot</strong> — Ask questions in plain English (Tab 5).</li>
-                    <li><strong>Export</strong> — Download Power BI star schema or Excel reports (Tab 6).</li>
-                </ol>
-                <div style="text-align: right; margin-top: 28px;">
-                    <button onclick="Streamlit.setComponentValue(true);" style="background:#c5a059;color:#fff;border:none;padding:12px 28px;border-radius:8px;font-weight:700;cursor:pointer;font-family:'Poppins',sans-serif;font-size:0.95rem;">Got it! 🎉</button>
-                </div>
-            </div>
-        </div>
-        """
-        result = st.components.v1.html(walkthrough_html, height=520, scrolling=False)
-        if result:
-            st.session_state["walkthrough_shown"] = True
-            st.rerun()
+    # Welcome walkthrough modal (shows once per session)
+    render_walkthrough()
 
     cfg = get_config()
     wh = get_warehouse(cfg)
