@@ -1,0 +1,10 @@
+[project]
+name = "open-analyst"
+version = "0.1.0"
+description = "Free, local-first AI Business & MIS Data Analyst for Excel, SQL Server, DuckDB, and Power BI."
+readme = "README.md"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

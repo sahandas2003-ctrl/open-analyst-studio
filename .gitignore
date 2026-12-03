@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Environment & Secrets
+.env
+*.local.yaml
+
+# Local databases & generated exports
+data/*.duckdb
+data/*.duckdb.wal
+exports/
+*.parquet
+!sample_data/*.parquet
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Streamlit / process logs
+*.log

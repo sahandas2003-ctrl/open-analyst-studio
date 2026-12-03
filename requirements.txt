@@ -1,0 +1,14 @@
+streamlit>=1.39.0
+duckdb>=1.1.0
+polars>=1.10.0
+pandas>=2.2.0
+pyarrow>=17.0.0
+openpyxl>=3.1.5
+streamlit-echarts>=0.4.0
+sqlglot>=25.0.0
+statsmodels>=0.14.4
+pyyaml>=6.0.2
+sqlalchemy>=2.0.35
+pyodbc>=5.2.0
+requests>=2.32.0
+pytest>=8.3.0
