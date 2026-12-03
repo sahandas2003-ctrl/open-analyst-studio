@@ -755,31 +755,31 @@ def main() -> None:
         st.session_state["walkthrough_shown"] = False
 
     if not st.session_state["walkthrough_shown"]:
-        with st.container():
-            st.markdown(
-                """
-                <div class="walkthrough-modal">
-                    <div class="walkthrough-content">
-                        <h2 style="margin-top:0; color:#3e2723;">Welcome to OpenAnalyst 👋</h2>
-                        <p style="color:#6d4c41; margin-bottom: 24px;">
-                            Your free, local-first AI business analyst. Here's a quick tour:
-                        </p>
-                        <ol style="color:#6d4c41; line-height: 1.8;">
-                            <li><strong>Load Data</strong> — Upload Excel/CSV or connect SQL Server, or click <em>Load Sample Business Data</em>.</li>
-                            <li><strong>Dashboard</strong> — View KPIs, trends, and segment analysis in Tab 2.</li>
-                            <li><strong>Root Cause</strong> — Understand why metrics changed in Tab 3.</li>
-                            <li><strong>Forecast</strong> — Predict future trends with what-if scenarios in Tab 4.</li>
-                            <li><strong>AI Copilot</strong> — Ask questions in plain English (Tab 5).</li>
-                            <li><strong>Export</strong> — Download Power BI star schema or Excel reports (Tab 6).</li>
-                        </ol>
-                    </div>
+        walkthrough_html = """
+        <div class="walkthrough-modal">
+            <div class="walkthrough-content">
+                <h2 style="margin-top:0; color:#3e2723;">Welcome to OpenAnalyst 👋</h2>
+                <p style="color:#6d4c41; margin-bottom: 24px;">
+                    Your free, local-first AI business analyst. Here's a quick tour:
+                </p>
+                <ol style="color:#6d4c41; line-height: 1.8;">
+                    <li><strong>Load Data</strong> — Upload Excel/CSV or connect SQL Server, or click <em>Load Sample Business Data</em>.</li>
+                    <li><strong>Dashboard</strong> — View KPIs, trends, and segment analysis in Tab 2.</li>
+                    <li><strong>Root Cause</strong> — Understand why metrics changed in Tab 3.</li>
+                    <li><strong>Forecast</strong> — Predict future trends with what-if scenarios in Tab 4.</li>
+                    <li><strong>AI Copilot</strong> — Ask questions in plain English (Tab 5).</li>
+                    <li><strong>Export</strong> — Download Power BI star schema or Excel reports (Tab 6).</li>
+                </ol>
+                <div style="text-align: right; margin-top: 28px;">
+                    <button onclick="Streamlit.setComponentValue(true);" style="background:#c5a059;color:#fff;border:none;padding:12px 28px;border-radius:8px;font-weight:700;cursor:pointer;font-family:'Poppins',sans-serif;font-size:0.95rem;">Got it! 🎉</button>
                 </div>
-                """,
-                unsafe_allow_html=True,
-            )
-            if st.button("Got it! 🎉", key="walkthrough_got_it", width="stretch"):
-                st.session_state["walkthrough_shown"] = True
-                st.rerun()
+            </div>
+        </div>
+        """
+        result = st.components.v1.html(walkthrough_html, height=520, scrolling=False)
+        if result:
+            st.session_state["walkthrough_shown"] = True
+            st.rerun()
 
     cfg = get_config()
     wh = get_warehouse(cfg)
