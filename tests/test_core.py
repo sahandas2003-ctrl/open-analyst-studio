@@ -11,6 +11,7 @@ import requests
 
 from sample_data.generate_demo import generate_demo_workbook
 from src.core.ai_analyst import _extract_json_payload, answer_question, check_ollama_status
+from src.core.charts import build_forecast_option, scenario_forecast_frame
 from src.core.cleaner import clean_dataframe, load_file_tables
 from src.core.config import AppConfig
 from src.core.exporter import (
@@ -43,6 +44,32 @@ def test_cleaner_handles_messy_headers_currency_dates_and_duplicates() -> None:
     assert res.df["order_date"].dtype == pl.Date
     assert res.df["net_revenue"].to_list() == [1250.5, -200.0]
     assert res.df["region_name"].to_list() == ["West", "East"]
+
+
+def test_what_if_forecast_chart_scales_without_duplicate_columns() -> None:
+    """What-if charts must keep unique series names so float() is not fed the label 'forecast'."""
+    history = pd.DataFrame(
+        {
+            "period": pd.date_range("2026-01-01", periods=4, freq="MS"),
+            "actual": [10.0, 12.0, 11.0, 13.0],
+        }
+    )
+    forecast = pd.DataFrame(
+        {
+            "period": pd.date_range("2026-05-01", periods=2, freq="MS"),
+            "forecast": [14.0, 15.0],
+            "lower_95": [12.0, 13.0],
+            "upper_95": [16.0, 17.0],
+        }
+    )
+    adjusted = scenario_forecast_frame(forecast, 1.1)
+    assert list(adjusted.columns) == ["period", "forecast", "lower_95", "upper_95"]
+    assert adjusted.columns.is_unique
+
+    option = build_forecast_option(history, adjusted, "Adjusted")
+    forecast_series = next(series for series in option["series"] if series["name"] == "Forecast")
+    numeric = [value for value in forecast_series["data"] if value is not None]
+    assert numeric[-2:] == [15.4, 16.5]
 
 
 def test_sql_guard_allows_select_and_blocks_mutations() -> None:

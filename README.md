@@ -1,46 +1,91 @@
-# OpenAnalyst 📊
+# OpenAnalyst Studio
 
-**100% Free, Local-First AI Data & MIS Analyst for Windows, Excel, SQL Server, and Power BI.**
+**100% free, local-first AI Business & MIS Data Analyst workspace featuring a modern dark-glass React UI, DuckDB warehouse, automated Root Cause Analysis, Holt-Winters Forecasting, local Ollama Text-to-SQL, and Power BI Star Schema export.**
 
-OpenAnalyst automates the core workflow of a Business / MIS Data Analyst without requiring paid API tokens:
-- **Multi-Source Ingestion:** Upload messy multi-sheet **Excel / CSV** files or pull read-only tables from **Microsoft SQL Server** (`pyodbc` / Windows & SQL Auth).
-- **Polars Auto-Cleaning + Audit Log:** Normalizes headers, strips currency/percentage formatting, coalesces mixed date formats, removes duplicates, and logs every change.
-- **Unified DuckDB Warehouse:** Combines spreadsheets and SQL extracts locally in milliseconds so you can analyze across sources.
-- **Root Cause Analysis ("Why did sales drop?"):** Deterministic period-over-period variance attribution ranking negative/positive segment drivers plus exact **Volume vs. Price/Mix decomposition**.
-- **Time-Series Forecasting:** `statsmodels` Holt-Winters Exponential Smoothing with 95% confidence bands.
-- **Free Local AI Copilot (Ollama):** Natural-language Text-to-SQL powered by local open-source models (`qwen2.5-coder:3b` / `llama3.2:3b`), protected by a **`sqlglot` read-only AST firewall** — plus an automatic **Zero-LLM Deterministic Mode** when Ollama isn't running.
-- **Power BI & Executive Excel Export:** Outputs normalized **Star Schema Parquet/CSV tables** (`fact_analytics`, `dim_date`, `dim_*`) ready for 1-click refresh in Power BI Desktop, alongside formatted Excel workbooks.
+> **Live Interactive Browser Demo:** https://sahandas2003-ctrl.github.io/open-analyst-studio/  
+> *(Runs deterministically in your browser on GitHub Pages. Clone & run locally for full DuckDB, Polars, Excel `.xlsx`, SQL Server ODBC, and local Ollama AI support.)*
 
 ---
 
-## Quickstart (Windows + Python 3.12)
+## Purpose
 
-```powershell
-# 1. Create and activate virtual environment
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+Business and MIS analysts often spend hours manually cleaning messy Excel/CSV exports, reconciling numbers across sheets, writing SQL, explaining sudden KPI drops to management, building forecasts, and preparing Power BI data models. **OpenAnalyst Studio** automates that full workflow locally with **$0 paid API tokens** and **zero cloud data lock-in**.
 
-# 2. Install dependencies
-pip install -r requirements.txt
+---
 
-# 3. Launch OpenAnalyst
-streamlit run src/app/main.py
-```
+## Screenshots
 
-Click **"Load 1-Click Sample Business Data"** in the sidebar to explore the full workflow immediately (including a built-in November 2026 regional sales drop for Root Cause Analysis).
+![OpenAnalyst Studio Executive Pulse](docs/screenshots/executive_pulse.png)
 
-### Optional: Enable Local AI Text-to-SQL (100% Free & Offline via Ollama)
+---
+
+## Key Capabilities
+
+- **Executive Pulse:** Bento KPI cards with animated counters, MoM deltas, ECharts trend trajectories, segment donuts, treemaps, correlation heatmaps, and regional Target vs. Actual attainment.
+- **Data Studio & Polars Auto-Cleaning:** Drag-and-drop multi-sheet `.xlsx` / `.csv` files or extract read-only tables from **Microsoft SQL Server** (`pyodbc`); normalizes headers, parses currency strings, coalesces mixed date formats, removes duplicates, and writes an audit log.
+- **Root Cause Analysis ("Why?"):** Period-over-period variance attribution ranking segment drivers alongside exact **Volume vs. Price/Mix decomposition** and management recommendations.
+- **Forecasting Lab & What-If Studio:** `statsmodels` Holt-Winters Exponential Smoothing with 95% confidence bounds and real-time Price / Volume / Discount recovery sliders.
+- **AI SQL Copilot:** Natural-language Text-to-SQL powered by local **Ollama** (`qwen2.5-coder:3b`) protected by a `sqlglot` read-only AST firewall, plus automatic Zero-LLM deterministic mode.
+- **Export Studio:** One-click formatted multi-sheet Excel workbooks and normalized Power BI Star Schema tables (`fact_analytics`, `dim_date`, `dim_*`).
+
+---
+
+## Tech Stack
+
+- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, Framer Motion, Apache ECharts, Lucide Icons
+- **Backend API:** Python 3.12, Starlette, Uvicorn
+- **Analytics & AI Core:** DuckDB, Polars, Pandas, statsmodels, sqlglot, Ollama (`qwen2.5-coder:3b`)
+- **Connectors & Exports:** SQLAlchemy, pyodbc (SQL Server), OpenPyXL, PyArrow (Parquet/CSV)
+
+---
+
+## How to Run Locally
+
+1. **Clone this repository:**
+   ```bash
+   git clone https://github.com/sahandas2003-ctrl/open-analyst-studio.git
+   cd open-analyst-studio
+   ```
+
+2. **Set up Python & install backend dependencies:**
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
+   ```
+
+3. **Install & build the frontend web UI:**
+   ```powershell
+   cd frontend
+   npm install
+   npm run build
+   cd ..
+   ```
+
+4. **Launch OpenAnalyst Studio:**
+   ```powershell
+   python src/api/server.py
+   ```
+   Open `http://127.0.0.1:8000` in your browser (or use `.\launch_studio.ps1` on Windows).
+
+### Optional Configuration (`.env`)
+Copy `.env.example` to `.env` if you want to customize local Ollama (`OLLAMA_BASE_URL`, `OLLAMA_MODEL`) or SQL Server defaults (`MSSQL_DRIVER`, `MSSQL_SERVER`, `MSSQL_DATABASE`, `MSSQL_TRUSTED_CONNECTION`). Never commit `.env` or real credentials.
+
+### Optional: Enable Local AI Text-to-SQL (Free & Offline via Ollama)
 ```powershell
 ollama pull qwen2.5-coder:3b
 ```
-*(Recommended for 16 GB RAM / AMD or CPU laptops. For higher SQL accuracy on 16 GB+ RAM, you can also try `qwen2.5-coder:7b`.)*
 
----
-
-## Power BI Integration
-See [docs/powerbi_guide.md](docs/powerbi_guide.md) for connecting Power BI Desktop to the exported Star Schema Parquet/CSV tables and starter DAX measures.
-
-## Run Tests
+### Run Tests
 ```powershell
 pytest -v
 ```
+
+### Power BI Integration
+See [docs/powerbi_guide.md](docs/powerbi_guide.md) for connecting Power BI Desktop to exported Star Schema Parquet/CSV files and starter DAX measures.
+
+---
+
+## License
+
+None for now

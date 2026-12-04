@@ -1,0 +1,143 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: dark;
+    font-family: "Plus Jakarta Sans", Inter, system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background-color: #070709;
+    color: #f4f4f5;
+    overflow-x: hidden;
+  }
+}
+
+/* Custom sleek Spotify-style scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+  transition: background 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(29, 185, 84, 0.55);
+}
+
+/* Glassmorphism surfaces */
+.glass-panel {
+  background: rgba(17, 17, 22, 0.78);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.glass-card {
+  background: linear-gradient(
+    145deg,
+    rgba(28, 28, 36, 0.76) 0%,
+    rgba(17, 17, 22, 0.88) 100%
+  );
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 20px 45px -24px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+}
+
+.glass-card-interactive {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease,
+    box-shadow 0.28s ease,
+    background 0.28s ease;
+}
+
+.glass-card-interactive:hover {
+  transform: translateY(-3px);
+  border-color: rgba(29, 185, 84, 0.35);
+  box-shadow: 0 24px 50px -20px rgba(0, 0, 0, 0.9),
+    0 0 32px -12px rgba(29, 185, 84, 0.22),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.09);
+}
+
+/* Spotify-inspired animated equalizer bars */
+@keyframes eqBounce {
+  0%, 100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.eq-bar {
+  transform-origin: bottom;
+  animation: eqBounce 0.9s ease-in-out infinite;
+}
+
+/* Shimmer sweep for skeleton / dropzone */
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.shimmer-sweep {
+  animation: shimmerSweep 2.4s infinite;
+}
+
+/* Custom sleek range slider (What-If mixer faders) */
+input[type="range"].studio-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.1);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].studio-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #1ed760;
+  border: 2px solid #09090b;
+  box-shadow: 0 0 14px rgba(29, 185, 84, 0.75);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+input[type="range"].studio-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+  box-shadow: 0 0 20px rgba(30, 215, 96, 0.95);
+}
+
+input[type="range"].studio-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #1ed760;
+  border: 2px solid #09090b;
+  box-shadow: 0 0 14px rgba(29, 185, 84, 0.75);
+}
+
+/* Tabular figures for crisp aligned numbers */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

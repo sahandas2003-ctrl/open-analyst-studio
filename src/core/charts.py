@@ -167,6 +167,22 @@ def build_variance_driver_option(
     }
 
 
+def scenario_forecast_frame(forecast_df: pd.DataFrame, factor: float) -> pd.DataFrame:
+    """Scale a forecast for a what-if chart without duplicating series column names.
+
+    ``DataFrame.rename`` onto names that already exist yields duplicate labels.
+    Iterating those labels raises ``ValueError: could not convert string to float: 'forecast'``.
+    """
+    return pd.DataFrame(
+        {
+            "period": forecast_df["period"].to_numpy(),
+            "forecast": (forecast_df["forecast"] * factor).round(2).to_numpy(),
+            "lower_95": (forecast_df["lower_95"] * factor).round(2).to_numpy(),
+            "upper_95": (forecast_df["upper_95"] * factor).round(2).to_numpy(),
+        }
+    )
+
+
 def build_forecast_option(
     history_df: pd.DataFrame,
     forecast_df: pd.DataFrame,

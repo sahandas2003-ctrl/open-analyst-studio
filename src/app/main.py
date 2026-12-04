@@ -24,6 +24,7 @@ from src.core.charts import (
     build_donut_option,
     build_funnel_option,
     build_forecast_option,
+    scenario_forecast_frame,
     build_gauge_option,
     build_heatmap_option,
     build_radial_bar_option,
@@ -1494,12 +1495,20 @@ def main() -> None:
                 adj_factor = (1 + price_levers / 100.0) * (1 + vol_levers / 100.0) * (
                     1 - (disc_levers / 100.0) * 0.5
                 )
-                adj_forecast = fc_res.forecast_df.copy()
-                adj_forecast["forecast_adj"] = (adj_forecast["forecast"] * adj_factor).round(2)
-                adj_forecast["lower_95_adj"] = (adj_forecast["lower_95"] * adj_factor).round(2)
-                adj_forecast["upper_95_adj"] = (adj_forecast["upper_95"] * adj_factor).round(2)
+                adj_forecast = scenario_forecast_frame(fc_res.forecast_df, adj_factor)
+                compare_df = fc_res.forecast_df.merge(
+                    adj_forecast.rename(
+                        columns={
+                            "forecast": "forecast_adj",
+                            "lower_95": "lower_95_adj",
+                            "upper_95": "upper_95_adj",
+                        }
+                    ),
+                    on="period",
+                    how="left",
+                )
 
-                adj_avg = float(adj_forecast["forecast_adj"].mean())
+                adj_avg = float(adj_forecast["forecast"].mean())
                 base_avg = float(fc_res.forecast_df["forecast"].mean())
                 lift_pct = ((adj_avg - base_avg) / base_avg * 100.0) if base_avg else 0.0
 
@@ -1510,17 +1519,11 @@ def main() -> None:
                 render_chart(
                     build_forecast_option(
                         fc_res.history_df,
-                        adj_forecast.rename(
-                            columns={
-                                "forecast_adj": "forecast",
-                                "lower_95_adj": "lower_95",
-                                "upper_95_adj": "upper_95",
-                            }
-                        ),
+                        adj_forecast,
                         f"{fc_metric} Adjusted Forecast ({price_levers:+d}% price · {vol_levers:+d}% vol · {disc_levers:+d}% disc)",
                     )
                 )
-                st.dataframe(adj_forecast, width="stretch", hide_index=True)
+                st.dataframe(compare_df, width="stretch", hide_index=True)
 
             except Exception as exc:
                 st.warning(str(exc))

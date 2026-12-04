@@ -1,0 +1,101 @@
+tables:
+  sales_orders:
+    columns:
+      order_id:
+        type: VARCHAR
+        role: identifier
+        description: Unique sales order identifier
+      order_date:
+        type: DATE
+        role: date
+        description: Transaction order date
+      region_name:
+        type: VARCHAR
+        role: dimension
+        description: Sales territory region
+      sales_channel:
+        type: VARCHAR
+        role: dimension
+        description: Distribution sales channel
+      category:
+        type: VARCHAR
+        role: dimension
+        description: Product category
+      product_name:
+        type: VARCHAR
+        role: dimension
+        description: Product SKU name
+      sales_rep:
+        type: VARCHAR
+        role: dimension
+        description: Assigned sales representative
+      quantity:
+        type: BIGINT
+        role: metric
+        description: Units ordered
+      discount:
+        type: BIGINT
+        role: metric
+        description: Discount percentage applied
+      net_revenue:
+        type: DOUBLE
+        role: metric
+        description: Net order revenue after discount
+      total_cost:
+        type: BIGINT
+        role: metric
+        description: Total unit cost
+  regional_targets:
+    columns:
+      target_month:
+        type: DATE
+        role: date
+        description: Target month start date
+      region_name:
+        type: VARCHAR
+        role: dimension
+        description: Target territory region
+      revenue_target:
+        type: DOUBLE
+        role: metric
+        description: Monthly regional revenue target
+      target_margin:
+        type: BIGINT
+        role: metric
+        description: Target gross margin percentage
+  product_catalog:
+    columns:
+      sku_code:
+        type: VARCHAR
+        role: dimension
+        description: Product SKU code
+      product_name:
+        type: VARCHAR
+        role: dimension
+        description: Product name
+      category:
+        type: VARCHAR
+        role: dimension
+        description: Product category
+      unit_list_price:
+        type: BIGINT
+        role: metric
+        description: Standard unit list price
+      unit_cost:
+        type: BIGINT
+        role: metric
+        description: Standard unit cost
+kpis:
+  Total Revenue: SUM(net_revenue)
+  Gross Profit: SUM(net_revenue - total_cost)
+  Gross Margin %: (SUM(net_revenue - total_cost) / NULLIF(SUM(net_revenue), 0)) * 100
+  Target Attainment %: (SUM(sales_orders.net_revenue) / NULLIF(SUM(regional_targets.revenue_target), 0)) * 100
+relationships:
+  - name: sales_to_targets
+    left_table: sales_orders
+    left_column: region_name
+    right_table: regional_targets
+    right_column: region_name
+    join_type: LEFT JOIN
+    date_condition: "DATE_TRUNC('month', CAST(sales_orders.order_date AS DATE)) = CAST(regional_targets.target_month AS DATE)"
+    description: Compare monthly regional actual revenue against regional targets

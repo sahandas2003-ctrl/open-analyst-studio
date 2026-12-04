@@ -9,18 +9,41 @@ venv/
 
 # Environment & Secrets
 .env
+.env.local
+.env.production
+.env.development
+.env.*
+!.env.example
 *.local.yaml
 
 # Local databases & generated exports
 data/*.duckdb
 data/*.duckdb.wal
+data/pinned_items.json
 exports/
 *.parquet
 !sample_data/*.parquet
 
-# OS
+# Frontend build & dependencies
+frontend/node_modules/
+node_modules/
+frontend/dist/
+dist/
+build/
+.next/
+out/
+
+# IDE & OS
+.vscode/
+.idea/
+*.swp
+*.swo
 .DS_Store
 Thumbs.db
+HANDOFF.md
 
-# Streamlit / process logs
+# Logs
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
