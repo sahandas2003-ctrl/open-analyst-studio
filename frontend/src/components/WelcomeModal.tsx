@@ -7,6 +7,7 @@ import {
   GitBranch,
   Sparkles,
   TrendingUp,
+  UploadCloud,
   X,
   Zap,
 } from "lucide-react";
@@ -15,6 +16,7 @@ interface WelcomeModalProps {
   open: boolean;
   hasTables: boolean;
   onClose: () => void;
+  onOpenUpload: () => void;
   onLoadDemoAndStart: () => void;
 }
 
@@ -61,6 +63,7 @@ export function WelcomeModal({
   open,
   hasTables,
   onClose,
+  onOpenUpload,
   onLoadDemoAndStart,
 }: WelcomeModalProps) {
   return (
@@ -131,12 +134,22 @@ export function WelcomeModal({
                 <span className="text-xs text-zinc-500">
                   Tip: Press <kbd className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-zinc-300">Ctrl+K</kbd> anytime to search tables or run commands.
                 </span>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2.5">
                   <button
                     onClick={onClose}
-                    className="rounded-full border border-white/10 bg-white/5 px-5 py-2.5 text-sm font-semibold text-zinc-200 transition hover:bg-white/10"
+                    className="rounded-full border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-semibold text-zinc-200 transition hover:bg-white/10"
                   >
                     {hasTables ? "Explore Workspace" : "Skip for now"}
+                  </button>
+                  <button
+                    onClick={() => {
+                      onClose();
+                      onOpenUpload();
+                    }}
+                    className="inline-flex items-center gap-2 rounded-full border border-[#1DB954]/40 bg-[#1DB954]/15 px-5 py-2.5 text-sm font-bold text-[#1ED760] transition hover:bg-[#1DB954] hover:text-black"
+                  >
+                    <UploadCloud className="h-4 w-4" />
+                    Upload Excel / CSV
                   </button>
                   {!hasTables && (
                     <button

@@ -14,6 +14,7 @@ import {
   Target,
   Trash2,
   TrendingUp,
+  UploadCloud,
   Zap,
 } from "lucide-react";
 import { api, formatCompact, formatNumber } from "../lib/api";
@@ -41,6 +42,7 @@ interface DashboardViewProps {
   activeTable: string;
   pins: PinnedInsight[];
   onDeletePin: (id: string) => void;
+  onOpenUpload: () => void;
   onLoadDemo: () => void;
   loadingDemo: boolean;
   onNavigate: (view: WorkspaceView) => void;
@@ -52,6 +54,7 @@ export function DashboardView({
   activeTable,
   pins,
   onDeletePin,
+  onOpenUpload,
   onLoadDemo,
   loadingDemo,
   onNavigate,
@@ -115,16 +118,23 @@ export function DashboardView({
         </p>
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <button
+            onClick={onOpenUpload}
+            className="inline-flex items-center gap-2 rounded-full bg-[#1DB954] px-6 py-3 text-sm font-bold text-black shadow-glow transition hover:scale-105 hover:bg-[#1ED760]"
+          >
+            <UploadCloud className="h-4 w-4" />
+            Upload Excel / CSV
+          </button>
+          <button
             onClick={onLoadDemo}
             disabled={loadingDemo}
-            className="inline-flex items-center gap-2 rounded-full bg-[#1DB954] px-6 py-3 text-sm font-bold text-black shadow-glow transition hover:scale-105 hover:bg-[#1ED760]"
+            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 py-3 text-sm font-semibold text-zinc-200 transition hover:bg-white/10"
           >
             <Zap className="h-4 w-4" />
             {loadingDemo ? "Loading Demo..." : "Load Sample Business Data"}
           </button>
           <button
             onClick={() => onNavigate("data")}
-            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 py-3 text-sm font-semibold text-zinc-200 transition hover:bg-white/10"
+            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-5 py-3 text-sm font-semibold text-zinc-300 transition hover:bg-white/10"
           >
             <Database className="h-4 w-4" />
             Open Data Studio
@@ -164,6 +174,14 @@ export function DashboardView({
 
           {/* Interactive Metric & Dimension Pill Controls */}
           <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              onClick={onOpenUpload}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#1DB954] px-4 py-2 text-xs font-bold text-black shadow-glow transition hover:bg-[#1ED760]"
+            >
+              <UploadCloud className="h-3.5 w-3.5" />
+              Upload Excel / CSV
+            </button>
+
             {hints && hints.num_cols.length > 0 && (
               <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/40 px-3 py-2">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">

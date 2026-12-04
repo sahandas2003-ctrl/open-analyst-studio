@@ -15,6 +15,7 @@ import {
   Search,
   Sparkles,
   TrendingUp,
+  UploadCloud,
   X,
   Zap,
 } from "lucide-react";
@@ -81,6 +82,7 @@ interface AppShellProps {
   tables: TableMeta[];
   activeTable: string;
   onSelectTable: (name: string) => void;
+  onOpenUpload: () => void;
   onLoadDemo: () => void;
   loadingDemo: boolean;
   onOpenCommandPalette: () => void;
@@ -101,6 +103,7 @@ export function AppShell({
   tables,
   activeTable,
   onSelectTable,
+  onOpenUpload,
   onLoadDemo,
   loadingDemo,
   onOpenCommandPalette,
@@ -206,13 +209,27 @@ export function AppShell({
         })}
       </nav>
 
-      {/* Quick Demo CTA */}
-      <div className="px-3 pt-4">
+      {/* Quick Data Upload & Demo CTAs */}
+      <div className="space-y-2 px-3 pt-4">
+        <button
+          onClick={() => {
+            onOpenUpload();
+            setMobileOpen(false);
+          }}
+          title="Upload Excel (.xlsx/.xls) or CSV files"
+          className={`flex w-full items-center justify-center gap-2 rounded-xl bg-[#1DB954] py-2.5 text-xs font-bold text-black shadow-glow transition hover:bg-[#1ED760] ${
+            isCompact ? "px-0" : "px-3"
+          }`}
+        >
+          <UploadCloud className="h-3.5 w-3.5 shrink-0" />
+          {!isCompact && <span>Upload Your Data</span>}
+        </button>
+
         <button
           onClick={onLoadDemo}
           disabled={loadingDemo}
           title="Load 1-Click Sample Business Data"
-          className={`flex w-full items-center justify-center gap-2 rounded-xl border border-[#1DB954]/30 bg-[#1DB954]/10 py-2.5 text-xs font-bold text-[#1ED760] transition hover:bg-[#1DB954] hover:text-black disabled:opacity-60 ${
+          className={`flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] py-2 text-xs font-semibold text-zinc-200 transition hover:border-[#1DB954]/40 hover:bg-[#1DB954]/10 hover:text-[#1ED760] disabled:opacity-60 ${
             isCompact ? "px-0" : "px-3"
           }`}
         >
@@ -421,8 +438,17 @@ export function AppShell({
               </kbd>
             </button>
 
-            {/* Right Status & Tour */}
+            {/* Right Upload, Status & Tour */}
             <div className="flex items-center gap-2">
+              <button
+                onClick={onOpenUpload}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#1DB954] px-3.5 py-1.5 text-xs font-bold text-black shadow-glow transition hover:scale-[1.03] hover:bg-[#1ED760]"
+                title="Upload your own .xlsx, .xls, or .csv file"
+              >
+                <UploadCloud className="h-3.5 w-3.5" />
+                <span>Upload Data</span>
+              </button>
+
               <button
                 onClick={() => onNavigate("copilot")}
                 className={`hidden items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition sm:inline-flex ${

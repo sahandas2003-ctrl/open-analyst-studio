@@ -9,7 +9,7 @@ import {
   Layers,
   Sparkles,
 } from "lucide-react";
-import { api, isDemoRuntime } from "../lib/api";
+import { api } from "../lib/api";
 import type { StarTableSummary, TableMeta } from "../types/api";
 import { SpotlightCard } from "../components/SpotlightCard";
 
@@ -134,16 +134,14 @@ export function ExportView({ tables, activeTable, onToast }: ExportViewProps) {
 
           <button
             type="button"
-            onClick={() => {
-              const fname = api.downloadWorkbook();
+            onClick={async () => {
+              const fname = await api.downloadWorkbook();
               onToast("Downloading Clean Report", fname, "success");
             }}
             className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1DB954] px-5 py-3 text-sm font-bold text-black shadow-glow transition hover:scale-[1.01] hover:bg-[#1ED760]"
           >
             <Download className="h-4 w-4" />
-            {isDemoRuntime()
-              ? "Download Clean Tables (.zip)"
-              : "Download Excel Workbook (.xlsx)"}
+            Download Excel Workbook (.xlsx)
           </button>
         </SpotlightCard>
 

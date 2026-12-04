@@ -308,13 +308,11 @@ export const api = {
     });
   },
 
-  downloadWorkbook: () => {
+  downloadWorkbook: async (): Promise<string> => {
     if (demoRuntime) {
-      triggerBlobDownload(
-        demoStore.exportWorkbookZipBlob(),
-        "open_analyst_clean_tables_csv.zip"
-      );
-      return "open_analyst_clean_tables_csv.zip";
+      const blob = await demoStore.exportWorkbookXlsxBlob();
+      triggerBlobDownload(blob, "open_analyst_clean_report.xlsx");
+      return "open_analyst_clean_report.xlsx";
     }
     const a = document.createElement("a");
     a.href = "/api/export/excel";

@@ -128,6 +128,7 @@ export function DataStudioView({
       onToast("Upload failed", (err as Error).message, "error");
     } finally {
       setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
 

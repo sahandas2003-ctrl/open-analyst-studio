@@ -3,7 +3,7 @@
 **100% free, local-first AI Business & MIS Data Analyst workspace featuring a modern dark-glass React UI, DuckDB warehouse, automated Root Cause Analysis, Holt-Winters Forecasting, local Ollama Text-to-SQL, and Power BI Star Schema export.**
 
 > **Live Interactive Browser Demo:** https://sahandas2003-ctrl.github.io/open-analyst-studio/  
-> *(Runs deterministically in your browser on GitHub Pages. Clone & run locally for full DuckDB, Polars, Excel `.xlsx`, SQL Server ODBC, and local Ollama AI support.)*
+> *(Runs deterministically in your browser on GitHub Pages with full `.xlsx` / `.xls` / `.csv` upload, charts, RCA, What-If forecasting, and `.xlsx`/Power BI export. Clone & run locally for DuckDB, Polars, SQL Server ODBC, and local Ollama AI support.)*
 
 ---
 

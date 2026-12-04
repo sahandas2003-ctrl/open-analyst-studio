@@ -11,6 +11,7 @@ import type {
 import { AppShell } from "./components/AppShell";
 import { CommandPalette } from "./components/CommandPalette";
 import { ToastStack } from "./components/ToastStack";
+import { UploadModal } from "./components/UploadModal";
 import { WelcomeModal } from "./components/WelcomeModal";
 import { DashboardView } from "./views/DashboardView";
 import { DataStudioView } from "./views/DataStudioView";
@@ -34,6 +35,7 @@ export function App() {
   const [aiThinking, setAiThinking] = useState(false);
 
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [uploadOpen, setUploadOpen] = useState(false);
   const [tourOpen, setTourOpen] = useState(() => {
     try {
       return !localStorage.getItem(TOUR_STORAGE_KEY);
@@ -142,8 +144,8 @@ export function App() {
     }
   };
 
-  const handleDownloadExcel = () => {
-    const fname = api.downloadWorkbook();
+  const handleDownloadExcel = async () => {
+    const fname = await api.downloadWorkbook();
     pushToast("Downloading Clean Report", fname, "success");
   };
 
@@ -160,6 +162,7 @@ export function App() {
         tables={tables}
         activeTable={activeTable}
         onSelectTable={setActiveTable}
+        onOpenUpload={() => setUploadOpen(true)}
         onLoadDemo={handleLoadDemo}
         loadingDemo={loadingDemo}
         onOpenCommandPalette={() => setPaletteOpen(true)}
@@ -181,6 +184,7 @@ export function App() {
                 activeTable={activeTable}
                 pins={pins}
                 onDeletePin={handleDeletePin}
+                onOpenUpload={() => setUploadOpen(true)}
                 onLoadDemo={handleLoadDemo}
                 loadingDemo={loadingDemo}
                 onNavigate={navigate}
@@ -244,6 +248,7 @@ export function App() {
         tables={tables}
         onNavigate={navigate}
         onSelectTable={setActiveTable}
+        onOpenUpload={() => setUploadOpen(true)}
         onLoadDemo={handleLoadDemo}
         onExportExcel={handleDownloadExcel}
         onOpenTour={() => setTourOpen(true)}
@@ -253,10 +258,22 @@ export function App() {
         }}
       />
 
+      <UploadModal
+        open={uploadOpen}
+        onClose={() => setUploadOpen(false)}
+        onRefreshWorkspace={refreshWorkspace}
+        onSelectTable={setActiveTable}
+        onViewDashboard={() => navigate("dashboard")}
+        onViewDataStudio={() => navigate("data")}
+        onLoadDemo={handleLoadDemo}
+        onToast={pushToast}
+      />
+
       <WelcomeModal
         open={tourOpen}
         hasTables={tables.length > 0}
         onClose={closeTour}
+        onOpenUpload={() => setUploadOpen(true)}
         onLoadDemoAndStart={async () => {
           closeTour();
           await handleLoadDemo();

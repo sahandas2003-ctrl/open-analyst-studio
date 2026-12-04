@@ -302,6 +302,131 @@ function buildTableEntry(
   };
 }
 
+function normalizeDateValue(raw: string): string | null {
+  const s = raw.trim();
+  if (!s || /^\d+$/.test(s)) return null;
+
+  // YYYY-MM-DD or YYYY/MM/DD (with optional time)
+  let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T\s].*)?$/);
+  if (m) {
+    const [, y, mo, d] = m;
+    const dt = new Date(Date.UTC(Number(y), Number(mo) - 1, Number(d)));
+    if (!Number.isNaN(dt.getTime())) return dt.toISOString().slice(0, 10);
+  }
+
+  // DD/MM/YYYY or MM/DD/YYYY or MM-DD-YYYY
+  m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})(?:\s.*)?$/);
+  if (m) {
+    const p1 = Number(m[1]);
+    const p2 = Number(m[2]);
+    let y = Number(m[3]);
+    if (y < 100) y += y >= 70 ? 1900 : 2000;
+    const month = p1 > 12 ? p2 : p1;
+    const day = p1 > 12 ? p1 : p2;
+    if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+      const dt = new Date(Date.UTC(y, month - 1, day));
+      if (!Number.isNaN(dt.getTime())) return dt.toISOString().slice(0, 10);
+    }
+  }
+
+  // Month-name formats e.g. "Jan 15, 2026" or "15-Jan-2026"
+  if (/[a-zA-Z]{3}/.test(s)) {
+    const parsed = Date.parse(s);
+    if (!Number.isNaN(parsed)) {
+      return new Date(parsed).toISOString().slice(0, 10);
+    }
+  }
+  return null;
+}
+
+const NULL_TOKENS = new Set(["", "null", "none", "nan", "na", "n/a", "-", "--"]);
+
+function cleanMatrixToTable(
+  rawHeaders: unknown[],
+  rawBody: unknown[][],
+  tableName: string,
+  sourceLabel: string
+): InMemoryTable {
+  const seen: Record<string, number> = {};
+  const headers = rawHeaders.map((h, idx) => {
+    const base = sanitizeIdentifier(String(h ?? ""), `col_${idx + 1}`);
+    seen[base] = (seen[base] || 0) + 1;
+    return seen[base] === 1 ? base : `${base}_${seen[base]}`;
+  });
+
+  const numColsSet = new Set<string>();
+  const dateColsSet = new Set<string>();
+
+  headers.forEach((h, cIdx) => {
+    const sampleVals = rawBody
+      .map((r) => (r[cIdx] === null || r[cIdx] === undefined ? "" : String(r[cIdx]).trim()))
+      .filter((s) => !NULL_TOKENS.has(s.toLowerCase()));
+    if (sampleVals.length === 0) return;
+
+    const numValid = sampleVals.filter((s) => {
+      const norm = s.replace(/^\((.+)\)$/, "-$1").replace(/[$€£₹,% ]+/g, "");
+      return norm !== "" && !Number.isNaN(Number(norm));
+    }).length;
+    if (numValid / sampleVals.length >= 0.75) {
+      numColsSet.add(h);
+      return;
+    }
+
+    const dateValid = sampleVals.filter((s) => normalizeDateValue(s) !== null).length;
+    if (dateValid / sampleVals.length >= 0.7) {
+      dateColsSet.add(h);
+    }
+  });
+
+  const cleanedRows: Row[] = [];
+  const seenSignatures = new Set<string>();
+
+  for (const r of rawBody) {
+    const obj: Row = {};
+    let hasValue = false;
+    headers.forEach((h, idx) => {
+      const cell = r[idx];
+      const raw = cell === null || cell === undefined ? "" : String(cell).trim();
+      if (NULL_TOKENS.has(raw.toLowerCase())) {
+        obj[h] = null;
+      } else if (numColsSet.has(h)) {
+        const norm = raw.replace(/^\((.+)\)$/, "-$1").replace(/[$€£₹,% ]+/g, "");
+        const num = Number(norm);
+        obj[h] = Number.isFinite(num) ? num : null;
+        if (obj[h] !== null) hasValue = true;
+      } else if (dateColsSet.has(h)) {
+        const normDate = normalizeDateValue(raw);
+        obj[h] = normDate ?? raw;
+        hasValue = true;
+      } else {
+        obj[h] = raw;
+        hasValue = true;
+      }
+    });
+    if (!hasValue) continue;
+    const sig = JSON.stringify(obj);
+    if (!seenSignatures.has(sig)) {
+      seenSignatures.add(sig);
+      cleanedRows.push(obj);
+    }
+  }
+
+  const actions = [
+    `Normalized ${headers.length} column header(s) to snake_case.`,
+    `Trimmed whitespace & standardized null tokens.`,
+  ];
+  if (numColsSet.size > 0) {
+    actions.push(`Parsed numeric/currency values in: ${Array.from(numColsSet).join(", ")}.`);
+  }
+  if (dateColsSet.size > 0) {
+    actions.push(`Standardized date format in: ${Array.from(dateColsSet).join(", ")}.`);
+  }
+  const dups = rawBody.length - cleanedRows.length;
+  if (dups > 0) actions.push(`Removed ${dups} blank or duplicate row(s).`);
+
+  return buildTableEntry(tableName, cleanedRows, sourceLabel, rawBody.length, actions);
+}
+
 // Parse CSV text cleanly and apply Polars-style auto-cleaning
 function parseCsvAndClean(csvText: string, filename: string): InMemoryTable {
   const lines: string[][] = [];
@@ -344,73 +469,45 @@ function parseCsvAndClean(csvText: string, filename: string): InMemoryTable {
     throw new Error(`CSV file '${filename}' has no data rows.`);
   }
 
-  const rawHeaders = lines[0];
-  const seen: Record<string, number> = {};
-  const headers = rawHeaders.map((h, idx) => {
-    const base = sanitizeIdentifier(h, `col_${idx + 1}`);
-    seen[base] = (seen[base] || 0) + 1;
-    return seen[base] === 1 ? base : `${base}_${seen[base]}`;
-  });
-
-  const nullTokens = new Set(["", "null", "none", "nan", "na", "n/a", "-", "--"]);
-  const rawBody = lines.slice(1);
-  const cleanedRows: Row[] = [];
-  const seenSignatures = new Set<string>();
-  const numColsSet = new Set<string>();
-
-  // Detect numeric columns
-  headers.forEach((h, cIdx) => {
-    const sampleVals = rawBody
-      .map((r) => (r[cIdx] ?? "").trim())
-      .filter((s) => !nullTokens.has(s.toLowerCase()));
-    if (sampleVals.length === 0) return;
-    const numValid = sampleVals.filter((s) => {
-      const norm = s.replace(/^\((.+)\)$/, "-$1").replace(/[$€£₹,% ]+/g, "");
-      return norm !== "" && !Number.isNaN(Number(norm));
-    }).length;
-    if (numValid / sampleVals.length >= 0.75) {
-      numColsSet.add(h);
-    }
-  });
-
-  for (const r of rawBody) {
-    const obj: Row = {};
-    let hasValue = false;
-    headers.forEach((h, idx) => {
-      const raw = (r[idx] ?? "").trim();
-      if (nullTokens.has(raw.toLowerCase())) {
-        obj[h] = null;
-      } else if (numColsSet.has(h)) {
-        const norm = raw.replace(/^\((.+)\)$/, "-$1").replace(/[$€£₹,% ]+/g, "");
-        const num = Number(norm);
-        obj[h] = Number.isFinite(num) ? num : null;
-        if (obj[h] !== null) hasValue = true;
-      } else {
-        obj[h] = raw;
-        hasValue = true;
-      }
-    });
-    if (!hasValue) continue;
-    const sig = JSON.stringify(obj);
-    if (!seenSignatures.has(sig)) {
-      seenSignatures.add(sig);
-      cleanedRows.push(obj);
-    }
-  }
-
   const stem = filename.replace(/\.[^.]+$/, "");
   const tableName = sanitizeIdentifier(stem, "dataset");
-  const actions = [
-    `Normalized ${headers.length} column header(s) to snake_case.`,
-    `Trimmed whitespace & standardized null tokens.`,
-  ];
-  if (numColsSet.size > 0) {
-    actions.push(`Parsed numeric/currency values in: ${Array.from(numColsSet).join(", ")}.`);
-  }
-  const dups = rawBody.length - cleanedRows.length;
-  if (dups > 0) actions.push(`Removed ${dups} blank or duplicate row(s).`);
+  return cleanMatrixToTable(lines[0], lines.slice(1), tableName, `browser:${filename}`);
+}
 
-  return buildTableEntry(tableName, cleanedRows, `browser:${filename}`, rawBody.length, actions);
+async function parseExcelAndClean(file: File): Promise<InMemoryTable[]> {
+  const XLSX = await import("xlsx");
+  const buffer = await file.arrayBuffer();
+  const wb = XLSX.read(buffer, { type: "array", cellDates: true });
+  const stem = file.name.replace(/\.[^.]+$/, "");
+  const tables: InMemoryTable[] = [];
+
+  for (const sheetName of wb.SheetNames) {
+    const sheet = wb.Sheets[sheetName];
+    const matrix = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
+      header: 1,
+      raw: false,
+      dateNF: "yyyy-mm-dd",
+      defval: null,
+    });
+    const nonEmpty = matrix.filter((r) =>
+      Array.isArray(r) && r.some((cell) => cell !== null && String(cell).trim() !== "")
+    );
+    if (nonEmpty.length < 2) continue;
+
+    const targetName =
+      wb.SheetNames.length === 1
+        ? sanitizeIdentifier(stem, "dataset")
+        : sanitizeIdentifier(sheetName, "sheet");
+
+    tables.push(
+      cleanMatrixToTable(nonEmpty[0], nonEmpty.slice(1), targetName, `browser:${file.name}`)
+    );
+  }
+
+  if (tables.length === 0) {
+    throw new Error(`Workbook '${file.name}' had no non-empty sheets with data rows.`);
+  }
+  return tables;
 }
 
 // Pure TS ZIP builder (STORE mode) so Power BI Star Schema downloads work offline in browser
@@ -603,8 +700,9 @@ class BrowserDemoStore {
     const errors: Array<{ filename: string; error: string }> = [];
 
     for (const f of files) {
-      if (f.name.toLowerCase().endsWith(".csv")) {
-        try {
+      const lower = f.name.toLowerCase();
+      try {
+        if (lower.endsWith(".csv")) {
           const text = await f.text();
           const entry = parseCsvAndClean(text, f.name);
           this.tables[entry.meta.table_name] = entry;
@@ -616,15 +714,27 @@ class BrowserDemoStore {
             cols_out: entry.meta.columns.length,
             actions: entry.meta.actions,
           });
-        } catch (err) {
-          errors.push({ filename: f.name, error: (err as Error).message });
+        } else if (lower.endsWith(".xlsx") || lower.endsWith(".xls")) {
+          const entries = await parseExcelAndClean(f);
+          for (const entry of entries) {
+            this.tables[entry.meta.table_name] = entry;
+            ingested.push({
+              filename: f.name,
+              table_name: entry.meta.table_name,
+              rows_in: entry.meta.rows_in,
+              rows_out: entry.meta.row_count,
+              cols_out: entry.meta.columns.length,
+              actions: entry.meta.actions,
+            });
+          }
+        } else {
+          errors.push({
+            filename: f.name,
+            error: "Unsupported file format. Please upload .xlsx, .xls, or .csv.",
+          });
         }
-      } else {
-        errors.push({
-          filename: f.name,
-          error:
-            "Browser Demo Mode parses .csv files directly. Run OpenAnalyst Studio locally for Excel (.xlsx/.xls) workbooks.",
-        });
+      } catch (err) {
+        errors.push({ filename: f.name, error: (err as Error).message });
       }
     }
     return { ingested, errors };
@@ -1337,6 +1447,30 @@ class BrowserDemoStore {
     files.push({ name: "fact_analytics.csv", content: rowsToCsv(factRows, finalFactCols) });
 
     return { files, star_tables };
+  }
+
+  async exportWorkbookXlsxBlob(): Promise<Blob> {
+    const XLSX = await import("xlsx");
+    const wb = XLSX.utils.book_new();
+    const summaryRows = [
+      { "Executive Summary": "Generated by OpenAnalyst Studio (Browser Engine)" },
+      {
+        "Executive Summary": `Tables included: ${Object.keys(this.tables).join(", ")}`,
+      },
+    ];
+    XLSX.utils.book_append_sheet(
+      wb,
+      XLSX.utils.json_to_sheet(summaryRows),
+      "Executive Summary"
+    );
+    for (const t of Object.values(this.tables)) {
+      const ws = XLSX.utils.json_to_sheet(t.rows);
+      XLSX.utils.book_append_sheet(wb, ws, t.meta.table_name.slice(0, 31));
+    }
+    const out = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+    return new Blob([out], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    });
   }
 
   exportWorkbookZipBlob(): Blob {

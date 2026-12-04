@@ -11,6 +11,7 @@ import {
   Sparkles,
   Table2,
   TrendingUp,
+  UploadCloud,
   Zap,
 } from "lucide-react";
 import type { TableMeta, WorkspaceView } from "../types/api";
@@ -30,6 +31,7 @@ interface CommandPaletteProps {
   tables: TableMeta[];
   onNavigate: (view: WorkspaceView) => void;
   onSelectTable: (tableName: string) => void;
+  onOpenUpload: () => void;
   onLoadDemo: () => void;
   onExportExcel: () => void;
   onOpenTour: () => void;
@@ -42,6 +44,7 @@ export function CommandPalette({
   tables,
   onNavigate,
   onSelectTable,
+  onOpenUpload,
   onLoadDemo,
   onExportExcel,
   onOpenTour,
@@ -99,6 +102,14 @@ export function CommandPalette({
         group: "Workspaces",
         icon: Download,
         run: () => onNavigate("export"),
+      },
+      {
+        id: "act-upload",
+        label: "Upload Your Own Data (.xlsx / .xls / .csv)",
+        hint: "Drop spreadsheets and auto-clean immediately",
+        group: "Quick Actions",
+        icon: UploadCloud,
+        run: onOpenUpload,
       },
       {
         id: "act-demo",
@@ -164,6 +175,7 @@ export function CommandPalette({
     tables,
     onNavigate,
     onSelectTable,
+    onOpenUpload,
     onLoadDemo,
     onExportExcel,
     onOpenTour,
