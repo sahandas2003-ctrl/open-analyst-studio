@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
@@ -66,6 +67,15 @@ export function WelcomeModal({
   onOpenUpload,
   onLoadDemoAndStart,
 }: WelcomeModalProps) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
   return (
     <AnimatePresence>
       {open && (
@@ -92,7 +102,7 @@ export function WelcomeModal({
 
             <button
               onClick={onClose}
-              className="absolute right-5 top-5 rounded-full bg-white/5 p-2 text-zinc-400 transition hover:bg-white/10 hover:text-white"
+              className="absolute right-5 top-5 z-20 rounded-full bg-white/5 p-2 text-zinc-400 transition hover:bg-white/10 hover:text-white"
               aria-label="Close walkthrough"
             >
               <X className="h-4 w-4" />

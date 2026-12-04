@@ -1,4 +1,4 @@
-import { useRef, useState, type DragEvent } from "react";
+import { useEffect, useRef, useState, type DragEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
@@ -98,6 +98,15 @@ export function UploadModal({
     onClose();
   };
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") resetAndClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   return (
     <AnimatePresence>
       {open && (
@@ -123,7 +132,7 @@ export function UploadModal({
 
             <button
               onClick={resetAndClose}
-              className="absolute right-5 top-5 rounded-full bg-white/5 p-2 text-zinc-400 transition hover:bg-white/10 hover:text-white"
+              className="absolute right-5 top-5 z-20 rounded-full bg-white/5 p-2 text-zinc-400 transition hover:bg-white/10 hover:text-white"
               aria-label="Close upload dialog"
             >
               <X className="h-4 w-4" />
