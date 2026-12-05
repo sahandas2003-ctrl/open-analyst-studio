@@ -1,6 +1,6 @@
 # OpenAnalyst Studio
 
-**100% free, local-first AI Business & MIS Data Analyst workspace featuring a modern dark-glass React UI, DuckDB warehouse, automated Root Cause Analysis, Holt-Winters Forecasting, local Ollama Text-to-SQL, and Power BI Star Schema export.**
+**100% free, local-first AI Business & MIS Data Analyst workspace featuring an Architectural Obsidian & Editorial Ivory React UI (Dark/Light toggle), interactive Product Homepage with drag-and-drop Excel/CSV upload, DuckDB warehouse, automated Root Cause Analysis, Holt-Winters Forecasting, local Ollama Text-to-SQL, and Power BI Star Schema export.**
 
 > **Live Interactive Browser Demo:** https://sahandas2003-ctrl.github.io/open-analyst-studio/  
 > *(Runs deterministically in your browser on GitHub Pages with full `.xlsx` / `.xls` / `.csv` upload, charts, RCA, What-If forecasting, and `.xlsx`/Power BI export. Clone & run locally for DuckDB, Polars, SQL Server ODBC, and local Ollama AI support.)*
@@ -14,6 +14,8 @@ Business and MIS analysts often spend hours manually cleaning messy Excel/CSV ex
 ---
 
 ## Screenshots
+
+![OpenAnalyst Studio Product Homepage](docs/screenshots/homepage.png)
 
 ![OpenAnalyst Studio Executive Pulse](docs/screenshots/executive_pulse.png)
 

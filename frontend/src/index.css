@@ -2,20 +2,57 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  html {
-    color-scheme: dark;
-    font-family: "Plus Jakarta Sans", Inter, system-ui, -apple-system, sans-serif;
-  }
-
-  body {
-    background-color: #070709;
-    color: #f4f4f5;
-    overflow-x: hidden;
-  }
+:root {
+  --oa-bg: #f8fafc;
+  --oa-surface: rgba(255, 255, 255, 0.88);
+  --oa-surface-solid: #ffffff;
+  --oa-surface-subtle: #f1f5f9;
+  --oa-border: rgba(15, 23, 42, 0.09);
+  --oa-border-strong: rgba(37, 99, 235, 0.35);
+  --oa-text: #0f172a;
+  --oa-text-muted: #475569;
+  --oa-text-subtle: #64748b;
+  --oa-accent: #2563eb;
+  --oa-accent-bright: #0284c7;
+  --oa-grid-line: rgba(15, 23, 42, 0.05);
 }
 
-/* Custom sleek Spotify-style scrollbars */
+html.dark {
+  color-scheme: dark;
+  --oa-bg: #08090d;
+  --oa-surface: rgba(17, 20, 29, 0.82);
+  --oa-surface-solid: #11141d;
+  --oa-surface-subtle: rgba(255, 255, 255, 0.04);
+  --oa-border: rgba(255, 255, 255, 0.08);
+  --oa-border-strong: rgba(56, 189, 248, 0.38);
+  --oa-text: #f8fafc;
+  --oa-text-muted: #94a3b8;
+  --oa-text-subtle: #64748b;
+  --oa-accent: #3b82f6;
+  --oa-accent-bright: #38bdf8;
+  --oa-grid-line: rgba(255, 255, 255, 0.035);
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background-color: var(--oa-bg);
+  color: var(--oa-text);
+  transition: background-color 0.25s ease, color 0.25s ease;
+  overflow-x: hidden;
+}
+
+/* Architectural subtle background grid */
+.architectural-grid {
+  background-image: linear-gradient(to right, var(--oa-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--oa-grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Crisp scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -26,52 +63,51 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(100, 116, 139, 0.3);
   border-radius: 9999px;
-  transition: background 0.2s ease;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(29, 185, 84, 0.55);
+  background: rgba(59, 130, 246, 0.6);
 }
 
-/* Glassmorphism surfaces */
+/* Elevated architectural surfaces (no full-pane backdrop-filter to avoid Chromium text compositing glitches) */
 .glass-panel {
-  background: rgba(17, 17, 22, 0.78);
-  backdrop-filter: blur(22px) saturate(145%);
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: var(--oa-surface-solid);
+  border: 1px solid var(--oa-border);
+  box-shadow: 0 10px 30px -22px rgba(15, 23, 42, 0.25);
+}
+
+html.dark .glass-panel {
+  background: rgba(15, 18, 27, 0.92);
+  box-shadow: 0 22px 48px -24px rgba(0, 0, 0, 0.75);
 }
 
 .glass-card {
-  background: linear-gradient(
-    145deg,
-    rgba(28, 28, 36, 0.76) 0%,
-    rgba(17, 17, 22, 0.88) 100%
-  );
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  box-shadow: 0 20px 45px -24px rgba(0, 0, 0, 0.85),
+  background: var(--oa-surface-solid);
+  border: 1px solid var(--oa-border);
+  box-shadow: 0 14px 32px -22px rgba(15, 23, 42, 0.22);
+}
+
+html.dark .glass-card {
+  background: rgba(17, 20, 29, 0.9);
+  box-shadow: 0 22px 48px -24px rgba(0, 0, 0, 0.85),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
 }
 
 .glass-card-interactive {
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.28s ease,
-    box-shadow 0.28s ease,
-    background 0.28s ease;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s ease,
+    box-shadow 0.24s ease;
 }
 
 .glass-card-interactive:hover {
-  transform: translateY(-3px);
-  border-color: rgba(29, 185, 84, 0.35);
-  box-shadow: 0 24px 50px -20px rgba(0, 0, 0, 0.9),
-    0 0 32px -12px rgba(29, 185, 84, 0.22),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.09);
+  transform: translateY(-2px);
+  border-color: var(--oa-border-strong);
+  box-shadow: 0 22px 46px -22px rgba(37, 99, 235, 0.22);
 }
 
-/* Spotify-inspired animated equalizer bars */
+/* Animated equalizer bars (AI thinking state) */
 @keyframes eqBounce {
   0%, 100% {
     transform: scaleY(0.28);
@@ -86,27 +122,13 @@
   animation: eqBounce 0.9s ease-in-out infinite;
 }
 
-/* Shimmer sweep for skeleton / dropzone */
-@keyframes shimmerSweep {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(100%);
-  }
-}
-
-.shimmer-sweep {
-  animation: shimmerSweep 2.4s infinite;
-}
-
-/* Custom sleek range slider (What-If mixer faders) */
+/* Custom studio range sliders */
 input[type="range"].studio-slider {
   -webkit-appearance: none;
   appearance: none;
   height: 6px;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(148, 163, 184, 0.25);
   outline: none;
   cursor: pointer;
 }
@@ -117,27 +139,25 @@ input[type="range"].studio-slider::-webkit-slider-thumb {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #1ed760;
-  border: 2px solid #09090b;
-  box-shadow: 0 0 14px rgba(29, 185, 84, 0.75);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  background: #38bdf8;
+  border: 2px solid #08090d;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+  transition: transform 0.15s ease;
 }
 
 input[type="range"].studio-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.18);
-  box-shadow: 0 0 20px rgba(30, 215, 96, 0.95);
+  transform: scale(1.16);
 }
 
 input[type="range"].studio-slider::-moz-range-thumb {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #1ed760;
-  border: 2px solid #09090b;
-  box-shadow: 0 0 14px rgba(29, 185, 84, 0.75);
+  background: #38bdf8;
+  border: 2px solid #08090d;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
 }
 
-/* Tabular figures for crisp aligned numbers */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { api } from "../lib/api";
 import { buildCopilotChartOption } from "../lib/charts";
+import { useTheme } from "../lib/theme";
 import type { CopilotResponse, HealthResponse, PinnedInsight } from "../types/api";
 import { EChartBox } from "../components/EChartBox";
 import { EqualizerBars } from "../components/EqualizerBars";
@@ -57,6 +58,7 @@ export function CopilotView({
   onThinkingChange,
   onToast,
 }: CopilotViewProps) {
+  const { isDark } = useTheme();
   const models = health?.ollama?.models || [];
   const ollamaReady = Boolean(health?.ollama?.online && models.length > 0);
 
@@ -173,24 +175,25 @@ export function CopilotView({
         className="flex flex-wrap items-end justify-between gap-4"
       >
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-violet-300">
+          <div className="inline-flex items-center gap-2 rounded-full border border-indigo-600/25 bg-indigo-600/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-indigo-700 dark:border-violet-400/30 dark:bg-violet-500/10 dark:text-violet-300">
             <Sparkles className="h-3.5 w-3.5" /> Local Ollama Text-to-SQL + sqlglot Firewall
           </div>
-          <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+          <h1 className="mt-2.5 font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
             AI SQL Copilot
           </h1>
-          <p className="mt-1 text-sm text-zinc-400">
-            Ask natural-language questions over DuckDB. Every query is AST-validated as read-only and verified against exact query numbers.
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            Ask natural-language questions over DuckDB. Every query is AST-validated as read-only and
+            verified against exact query numbers.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 rounded-2xl border border-white/10 bg-white/[0.03] p-2">
-          <label className="flex cursor-pointer items-center gap-2 px-2 text-xs font-semibold text-zinc-200">
+        <div className="flex flex-wrap items-center gap-2.5 rounded-2xl border border-slate-200 bg-white/90 p-2 shadow-sm dark:border-white/10 dark:bg-white/[0.03]">
+          <label className="flex cursor-pointer items-center gap-2 px-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
             <input
               type="checkbox"
               checked={useOllama}
               onChange={(e) => setUseOllama(e.target.checked)}
-              className="accent-[#1DB954]"
+              className="accent-blue-600 dark:accent-sky-400"
             />
             <span>Ollama Mode</span>
           </label>
@@ -200,7 +203,7 @@ export function CopilotView({
               value={selectedModel}
               onChange={(e) => setSelectedModel(e.target.value)}
               disabled={!useOllama}
-              className="rounded-xl border border-white/10 bg-black/50 px-3 py-1.5 font-mono text-xs text-[#1ED760] outline-none disabled:opacity-40 [&>option]:bg-[#141419]"
+              className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-blue-700 outline-none disabled:opacity-40 dark:border-white/10 dark:bg-black/50 dark:text-sky-300 [&>option]:bg-white dark:[&>option]:bg-[#11141d]"
             >
               {models.map((m) => (
                 <option key={m} value={m}>
@@ -209,7 +212,7 @@ export function CopilotView({
               ))}
             </select>
           ) : (
-            <span className="rounded-xl bg-amber-500/15 px-3 py-1.5 text-[11px] font-semibold text-amber-300">
+            <span className="rounded-xl bg-amber-500/15 px-3 py-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
               Deterministic Mode (Ollama offline)
             </span>
           )}
@@ -223,7 +226,7 @@ export function CopilotView({
             key={s}
             onClick={() => ask(s)}
             disabled={!hasTables || loading}
-            className="rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-violet-400/50 hover:bg-violet-500/15 hover:text-white disabled:opacity-40"
+            className="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-600 transition hover:border-blue-500/40 hover:bg-blue-500/10 hover:text-blue-700 disabled:opacity-40 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:border-sky-400/50 dark:hover:bg-sky-500/15 dark:hover:text-white"
           >
             {s}
           </button>
@@ -235,15 +238,15 @@ export function CopilotView({
         {messages.length === 0 && (
           <SpotlightCard
             className="p-10 text-center"
-            accentColor="rgba(139, 92, 246, 0.16)"
+            accentColor="rgba(59, 130, 246, 0.14)"
           >
-            <Bot className="mx-auto h-10 w-10 text-violet-400" />
-            <h3 className="mt-3 text-base font-bold text-white">
+            <Bot className="mx-auto h-10 w-10 text-blue-600 dark:text-sky-400" />
+            <h3 className="mt-3 font-display text-base font-bold text-slate-900 dark:text-white">
               {hasTables
                 ? "Ready to Query Your DuckDB Warehouse"
                 : "Load Data to Start Asking Questions"}
             </h3>
-            <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-zinc-400">
+            <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-slate-500 dark:text-slate-400">
               Click a prompt above or ask your own question below. Responses combine plain-English
               insight, verified DuckDB SQL, and auto-selected ECharts visualizations.
             </p>
@@ -258,31 +261,31 @@ export function CopilotView({
             className={`flex gap-3 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
           >
             {msg.role === "assistant" && (
-              <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-violet-500/20 text-violet-300 ring-1 ring-violet-500/30">
+              <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-600/15 text-blue-700 ring-1 ring-blue-600/25 dark:bg-sky-500/20 dark:text-sky-300 dark:ring-sky-500/30">
                 <Bot className="h-4 w-4" />
               </div>
             )}
 
             {msg.role === "user" ? (
-              <div className="flex max-w-2xl items-center gap-2.5 rounded-2xl rounded-tr-sm bg-[#1DB954] px-4 py-2.5 text-sm font-semibold text-black shadow-glow">
+              <div className="flex max-w-2xl items-center gap-2.5 rounded-2xl rounded-tr-sm bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-brand dark:bg-sky-400 dark:text-slate-950">
                 <span>{msg.text}</span>
-                <User className="h-4 w-4 shrink-0 opacity-70" />
+                <User className="h-4 w-4 shrink-0 opacity-75" />
               </div>
             ) : (
               <SpotlightCard
                 className="w-full max-w-4xl p-5"
-                accentColor="rgba(139, 92, 246, 0.14)"
+                accentColor="rgba(59, 130, 246, 0.14)"
               >
                 {msg.response ? (
                   <div className="space-y-4">
                     {/* Badges */}
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-violet-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold text-violet-300">
+                        <span className="rounded-full bg-indigo-600/10 px-2.5 py-0.5 font-mono text-[10px] font-bold text-indigo-700 dark:bg-violet-500/15 dark:text-violet-300">
                           {msg.response.mode}
                         </span>
                         {msg.response.verification_note && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
                             <ShieldCheck className="h-3 w-3" />
                             {msg.response.verification_note}
                           </span>
@@ -295,7 +298,7 @@ export function CopilotView({
                             onClick={() =>
                               setOpenSqlMap((p) => ({ ...p, [msg.id]: !p[msg.id] }))
                             }
-                            className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-semibold text-zinc-300 hover:bg-white/10"
+                            className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-200 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10"
                           >
                             <Code2 className="h-3 w-3" />
                             {openSqlMap[msg.id] ? "Hide SQL" : "View SQL"}
@@ -306,8 +309,10 @@ export function CopilotView({
                           disabled={msg.pinned}
                           className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold transition ${
                             msg.pinned
-                              ? "bg-[#1DB954]/20 text-[#1ED760]"
-                              : "bg-white text-black hover:bg-[#1ED760]"
+                              ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                              : isDark
+                              ? "bg-white text-slate-950 hover:bg-sky-300"
+                              : "bg-slate-900 text-white hover:bg-blue-600"
                           }`}
                         >
                           {msg.pinned ? (
@@ -327,7 +332,7 @@ export function CopilotView({
                     {msg.response.warnings.map((w, i) => (
                       <div
                         key={i}
-                        className="flex items-center gap-2 rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-xs text-amber-200"
+                        className="flex items-center gap-2 rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-200"
                       >
                         <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                         <span>{w}</span>
@@ -336,19 +341,25 @@ export function CopilotView({
 
                     {/* Answer text */}
                     <p
-                      className="text-sm leading-relaxed text-zinc-100"
+                      className="text-sm leading-relaxed text-slate-700 dark:text-slate-200"
                       dangerouslySetInnerHTML={{
                         __html: msg.response.answer_text
-                          .replace(/\*\*(.*?)\*\*/g, "<strong class='text-white'>$1</strong>")
-                          .replace(/`(.*?)`/g, "<code class='rounded bg-white/10 px-1 font-mono text-xs text-emerald-300'>$1</code>"),
+                          .replace(
+                            /\*\*(.*?)\*\*/g,
+                            "<strong class='text-slate-900 dark:text-white'>$1</strong>"
+                          )
+                          .replace(
+                            /`(.*?)`/g,
+                            "<code class='rounded bg-slate-100 px-1 font-mono text-xs text-blue-700 dark:bg-white/10 dark:text-sky-300'>$1</code>"
+                          ),
                       }}
                     />
 
                     {/* SQL viewer */}
                     {openSqlMap[msg.id] && msg.response.sql_used && (
-                      <div className="overflow-hidden rounded-xl border border-white/10 bg-black/60">
+                      <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-950 dark:border-white/10 dark:bg-black/70">
                         <div className="flex items-center justify-between border-b border-white/[0.08] bg-white/[0.03] px-3.5 py-2">
-                          <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                          <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
                             Verified Read-Only DuckDB SQL
                           </span>
                           <button
@@ -357,11 +368,11 @@ export function CopilotView({
                               setCopiedId(msg.id);
                               setTimeout(() => setCopiedId(null), 1500);
                             }}
-                            className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1 text-[10px] font-semibold text-zinc-200 hover:bg-white/20"
+                            className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1 text-[10px] font-semibold text-slate-200 hover:bg-white/20"
                           >
                             {copiedId === msg.id ? (
                               <>
-                                <Check className="h-3 w-3 text-[#1ED760]" /> Copied
+                                <Check className="h-3 w-3 text-emerald-400" /> Copied
                               </>
                             ) : (
                               <>
@@ -370,7 +381,7 @@ export function CopilotView({
                             )}
                           </button>
                         </div>
-                        <pre className="whitespace-pre-wrap break-words p-3.5 font-mono text-xs leading-relaxed text-emerald-300">
+                        <pre className="whitespace-pre-wrap break-words p-3.5 font-mono text-xs leading-relaxed text-sky-300">
                           {msg.response.sql_used}
                         </pre>
                       </div>
@@ -382,14 +393,15 @@ export function CopilotView({
                         msg.response.chart_type === "line") &&
                       msg.response.x_col &&
                       msg.response.y_col && (
-                        <div className="rounded-xl border border-white/[0.06] bg-black/30 p-3">
+                        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 dark:border-white/[0.06] dark:bg-black/30">
                           <EChartBox
                             height={260}
                             option={buildCopilotChartOption(
                               msg.response.rows,
                               msg.response.chart_type,
                               msg.response.x_col,
-                              msg.response.y_col
+                              msg.response.y_col,
+                              isDark
                             )}
                           />
                         </div>
@@ -397,9 +409,9 @@ export function CopilotView({
 
                     {/* Result Data Table */}
                     {msg.response.rows.length > 0 && (
-                      <div className="max-h-64 overflow-auto rounded-xl border border-white/[0.07]">
+                      <div className="max-h-64 overflow-auto rounded-xl border border-slate-200 dark:border-white/[0.07]">
                         <table className="w-full text-left text-xs">
-                          <thead className="sticky top-0 bg-[#14141b] text-[11px] uppercase tracking-wider text-zinc-400">
+                          <thead className="sticky top-0 bg-slate-100 text-[11px] uppercase tracking-wider text-slate-500 dark:bg-[#141722] dark:text-slate-400">
                             <tr>
                               {msg.response.columns.map((c) => (
                                 <th key={c} className="whitespace-nowrap px-3 py-2">
@@ -408,9 +420,12 @@ export function CopilotView({
                               ))}
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-white/[0.04]">
+                          <tbody className="divide-y divide-slate-200 dark:divide-white/[0.05]">
                             {msg.response.rows.map((r, rIdx) => (
-                              <tr key={rIdx} className="hover:bg-white/[0.03]">
+                              <tr
+                                key={rIdx}
+                                className="hover:bg-slate-50 dark:hover:bg-white/[0.03]"
+                              >
                                 {msg.response!.columns.map((c) => {
                                   const raw = r[c];
                                   let cell = "—";
@@ -429,7 +444,7 @@ export function CopilotView({
                                   return (
                                     <td
                                       key={c}
-                                      className="whitespace-nowrap px-3 py-2 font-mono text-[11px] text-zinc-200"
+                                      className="whitespace-nowrap px-3 py-2 font-mono text-[11px] text-slate-700 dark:text-slate-200"
                                     >
                                       {cell}
                                     </td>
@@ -443,7 +458,7 @@ export function CopilotView({
                     )}
                   </div>
                 ) : (
-                  <p className="text-sm text-zinc-300">{msg.text}</p>
+                  <p className="text-sm text-slate-600 dark:text-slate-300">{msg.text}</p>
                 )}
               </SpotlightCard>
             )}
@@ -452,11 +467,11 @@ export function CopilotView({
 
         {loading && (
           <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-violet-500/20 text-violet-300">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600/15 text-blue-700 dark:bg-sky-500/20 dark:text-sky-300">
               <Bot className="h-4 w-4" />
             </div>
-            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-xs text-zinc-300">
-              <EqualizerBars active color="#A78BFA" size="sm" />
+            <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
+              <EqualizerBars active color="#38BDF8" size="sm" />
               <span>Synthesizing verified DuckDB SQL...</span>
             </div>
           </div>
@@ -466,7 +481,7 @@ export function CopilotView({
       {/* Prompt Composer */}
       <form
         onSubmit={handleSubmit}
-        className="flex items-center gap-2 rounded-2xl border border-white/15 bg-[#121218]/95 p-2 shadow-2xl backdrop-blur-xl"
+        className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-card backdrop-blur-xl dark:border-white/15 dark:bg-[#10131c]/95"
       >
         <input
           value={input}
@@ -477,12 +492,16 @@ export function CopilotView({
               ? "Ask your warehouse anything in plain English..."
               : "Load a dataset in Data Studio first..."
           }
-          className="flex-1 bg-transparent px-3 py-2 text-sm text-white placeholder-zinc-500 outline-none"
+          className="flex-1 bg-transparent px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none dark:text-white dark:placeholder-slate-500"
         />
         <button
           type="submit"
           disabled={!hasTables || loading || !input.trim()}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#1DB954] px-5 py-2.5 text-xs font-bold text-black transition hover:bg-[#1ED760] disabled:opacity-40"
+          className={`inline-flex items-center gap-1.5 rounded-xl px-5 py-2.5 text-xs font-bold shadow-brand transition disabled:opacity-40 ${
+            isDark
+              ? "bg-sky-400 text-slate-950 hover:bg-sky-300"
+              : "bg-blue-600 text-white hover:bg-blue-700"
+          }`}
         >
           <Send className="h-3.5 w-3.5" />
           Run Query

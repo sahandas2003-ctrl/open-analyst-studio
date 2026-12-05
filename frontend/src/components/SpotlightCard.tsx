@@ -12,7 +12,7 @@ interface SpotlightCardProps {
 export function SpotlightCard({
   children,
   className = "",
-  accentColor = "rgba(29, 185, 84, 0.16)",
+  accentColor = "rgba(56, 189, 248, 0.12)",
   delay = 0,
   onClick,
 }: SpotlightCardProps) {
@@ -29,9 +29,9 @@ export function SpotlightCard({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 14 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.36, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.34, delay, ease: [0.22, 1, 0.36, 1] }}
       onMouseMove={handleMove}
       onMouseLeave={() => setCoords((c) => ({ ...c, active: false }))}
       onClick={onClick}
@@ -43,7 +43,7 @@ export function SpotlightCard({
         className="pointer-events-none absolute -inset-px transition-opacity duration-300"
         style={{
           opacity: coords.active ? 1 : 0,
-          background: `radial-gradient(380px circle at ${coords.x}px ${coords.y}px, ${accentColor}, transparent 65%)`,
+          background: `radial-gradient(360px circle at ${coords.x}px ${coords.y}px, ${accentColor}, transparent 65%)`,
         }}
       />
       <div className="relative z-10 h-full">{children}</div>

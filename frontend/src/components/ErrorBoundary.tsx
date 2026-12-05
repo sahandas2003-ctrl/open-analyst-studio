@@ -24,20 +24,18 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex min-h-screen items-center justify-center bg-[#070709] p-6 text-zinc-100">
-          <div className="w-full max-w-md rounded-3xl border border-rose-500/30 bg-[#111116] p-7 text-center shadow-2xl">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/15 text-rose-400">
+        <div className="flex min-h-screen items-center justify-center bg-[var(--oa-bg)] p-6 text-[var(--oa-text)]">
+          <div className="w-full max-w-md rounded-3xl border border-rose-500/30 bg-white p-7 text-center shadow-2xl dark:bg-[#11141d]">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/15 text-rose-500">
               <AlertTriangle className="h-6 w-6" />
             </div>
-            <h1 className="mt-4 text-xl font-extrabold text-white">
-              Something went wrong
-            </h1>
-            <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+            <h1 className="mt-4 font-display text-xl font-bold">Something went wrong</h1>
+            <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
               {this.state.errorMessage}
             </p>
             <button
               onClick={() => window.location.reload()}
-              className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#1DB954] px-5 py-2.5 text-xs font-bold text-black hover:bg-[#1ED760]"
+              className="mt-5 inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-blue-700 dark:bg-sky-500 dark:text-slate-950"
             >
               <RotateCcw className="h-3.5 w-3.5" /> Reload OpenAnalyst Studio
             </button>
