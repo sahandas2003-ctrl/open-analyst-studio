@@ -2,7 +2,6 @@ import { useState, type DragEvent } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
-  BarChart3,
   Check,
   CheckCircle2,
   Copy,
@@ -22,6 +21,7 @@ import {
   UploadCloud,
 } from "lucide-react";
 import { useTheme } from "../lib/theme";
+import { BrandLogo } from "../components/BrandLogo";
 import { MessyToCleanDemo } from "../components/MessyToCleanDemo";
 import type { WorkspaceView } from "../types/api";
 
@@ -105,9 +105,7 @@ export function HomeView({
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/80 backdrop-blur-xl dark:border-white/[0.07] dark:bg-[#08090d]/80">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-6 sm:py-3.5 lg:px-8">
           <a href="#top" className="flex min-w-0 items-center gap-2 sm:gap-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 via-sky-500 to-emerald-500 text-white shadow-brand sm:h-9 sm:w-9">
-              <BarChart3 className="h-4 w-4" />
-            </div>
+            <BrandLogo className="h-9 w-9 shrink-0 sm:h-10 sm:w-10" />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="truncate font-display text-sm font-bold tracking-tight text-slate-900 dark:text-white sm:text-base">
@@ -778,10 +776,8 @@ export function HomeView({
       <footer className="border-t border-slate-200/80 bg-white/70 py-10 backdrop-blur dark:border-white/[0.07] dark:bg-[#08090d]/90">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 px-4 sm:px-6 md:flex-row lg:px-8">
           <div className="max-w-sm">
-            <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white dark:bg-sky-500 dark:text-slate-950">
-                <BarChart3 className="h-4 w-4" />
-              </div>
+            <div className="flex items-center gap-2.5">
+              <BrandLogo className="h-9 w-9 shrink-0" />
               <span className="font-display text-base font-bold text-slate-900 dark:text-white">
                 OpenAnalyst Studio
               </span>

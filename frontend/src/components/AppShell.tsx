@@ -25,6 +25,7 @@ import {
 import type { HealthResponse, TableMeta, WorkspaceView } from "../types/api";
 import { isDemoRuntime } from "../lib/api";
 import { useTheme } from "../lib/theme";
+import { BrandLogo } from "./BrandLogo";
 import { EqualizerBars } from "./EqualizerBars";
 
 export interface NavItem {
@@ -142,9 +143,7 @@ export function AppShell({
           className="flex items-center gap-2.5 text-left focus:outline-none"
           title="Back to OpenAnalyst Home"
         >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 via-sky-500 to-emerald-500 text-white shadow-brand">
-            <EqualizerBars active={aiThinking} color="#ffffff" size="sm" />
-          </div>
+          <BrandLogo className="h-9 w-9 shrink-0" />
           {!isCompact && (
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
